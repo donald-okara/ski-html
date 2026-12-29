@@ -1,0 +1,9 @@
+/* Sunguch in a theme that says nothing about them: the winter coat on a dark slide. The
+   summer one is in the drawing. No weight, so one rule in a theme is enough to change it. */
+:where(.ski-dark) {
+  --sunguch-tip: #d4baf6;
+  --sunguch-tail: #f0784c;
+  --sunguch-coat: #e9ddf6;
+  --sunguch-face: #ffffff;
+  --sunguch-blush: #f7c3ae;
+}

@@ -1,0 +1,26 @@
+@import "./theme.css";
+
+/* Alpenglow for the windows of a live talk. It goes after Ski's talk.css. */
+[data-ski-theme="ski"] {
+  --ski-soon: #a33f12;
+  --ski-over: #b3203a;
+  --ski-pressed: #e9ddf6;
+}
+.ski-dark[data-ski-theme="ski"], .ski-dark [data-ski-theme="ski"] {
+  --ski-soon: #ffaa86;
+  --ski-over: #ff8f9c;
+  --ski-pressed: #3d2a52;
+}
+[data-ski-theme="ski"] .ski-talk-title h1, [data-ski-theme="ski"] .ski-talk-side > header h2, [data-ski-theme="ski"] .ski-whiteboard h2 { font-family: var(--ski-font-title); font-stretch: 122%; font-weight: 800; }
+[data-ski-theme="ski"] .ski-talk .ski-talk-time { font-family: var(--ski-font-title); font-stretch: 112%; font-weight: 800; }
+
+[data-ski-theme="ski"] .ski-card-0 { --card: #ffffff; }
+[data-ski-theme="ski"] .ski-card-1 { --card: #f3e9fd; }
+[data-ski-theme="ski"] .ski-card-2 { --card: #ffe7dc; }
+[data-ski-theme="ski"] .ski-card-3 { --card: #dff1f5; }
+[data-ski-theme="ski"] .ski-card-4 { --card: #f7efd8; }
+[data-ski-theme="ski"] .ski-card-5 { --card: #fbe3ec; }
+
+/* The whiteboard has its own light and dark, so its pens are written out. */
+[data-ski-theme="ski"] .ski-whiteboard { --paper-ink: #2b1238; --paper-quiet: #6c587a; --pen-0: #2b1238; --pen-1: #c43c0c; --pen-2: #7a3fc4; --pen-3: #007a93; }
+[data-ski-theme="ski"] .ski-whiteboard-dark { --paper: #1c1029; --paper-ink: #fbf7ff; --paper-quiet: #b3a1c4; --pen-0: #fbf7ff; --pen-1: #ff9266; --pen-2: #d4baf6; --pen-3: #6fd0e4; }

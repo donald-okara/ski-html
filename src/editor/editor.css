@@ -1,0 +1,372 @@
+/*
+ * The editor. Goes after ski.css and talk.css, and uses only their variables,
+ * so it takes on whatever look the talk has.
+ */
+.ski-edit { display: flex; flex-direction: column; height: 100dvh; font-size: 0.875rem; background: var(--ski-backdrop); overflow: hidden; }
+.ski-edit > :last-child { flex: 1; min-height: 0; }
+.ski-edit :focus-visible { outline: 2px solid var(--ski-focus); outline-offset: 1px; }
+/* Not inside a slide: what is drawn there belongs to the talk. */
+@scope (.ski-edit) to (.ski-stage) {
+  button, select, summary { cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  svg { width: 1rem; height: 1rem; flex: none; }
+  h2 { font-weight: 700; color: var(--ski-ink); }
+  small { font-size: 0.75rem; font-weight: 400; color: var(--ski-muted); }
+}
+.ski-space { flex: 1; }
+
+.ski-edit input:not([type=checkbox], [type=file]), .ski-edit textarea, .ski-edit select {
+  width: 100%; min-width: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--ski-edge); border-radius: 0.35rem;
+  background: var(--ski-board); color: var(--ski-ink); font: inherit;
+}
+.ski-edit input::placeholder, .ski-edit textarea::placeholder { color: var(--ski-muted); opacity: 1; }
+.ski-edit textarea { display: block; resize: none; overflow: hidden; line-height: 1.5; }
+.ski-edit .ski-mono { font-family: var(--ski-font-code); font-size: 0.8125rem; overflow-x: auto; }
+.ski-button, .ski-icon {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2rem; border-radius: 0.35rem; white-space: nowrap;
+}
+.ski-edit .ski-button { padding: 0 0.7rem; border: 1px solid var(--ski-edge); background: var(--ski-raised); color: var(--ski-ink); font-weight: 600; }
+.ski-edit .ski-main { background: var(--ski-focus); border-color: var(--ski-focus); color: var(--ski-on-focus); }
+.ski-edit .ski-icon { min-width: 2rem; color: var(--ski-text); }
+/* A finger leaves its hover behind, which looks like a button that is on. */
+@media (hover: hover) {
+  .ski-edit .ski-icon:hover:not(:disabled), .ski-edit .ski-button:hover:not(:disabled, .ski-main) { background: var(--ski-pressed); }
+}
+.ski-pick { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ski-line); border-radius: 0.45rem; background: var(--ski-board); }
+.ski-edit .ski-pick button { min-height: 1.75rem; padding: 0 0.7rem; border-radius: 0.3rem; font-weight: 600; }
+.ski-edit .ski-pick button[aria-pressed=true], .ski-edit .ski-steps button[aria-pressed=true] { background: var(--ski-pressed); color: var(--ski-ink); box-shadow: inset 0 0 0 1px var(--ski-focus); }
+.ski-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.ski-field > label, .ski-choice > label { font-weight: 600; color: var(--ski-ink); }
+.ski-short { max-width: 11rem; }
+.ski-choice { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.ski-edit .ski-choice select { width: auto; max-width: 11rem; min-height: 2rem; padding-block: 0; }
+.ski-row, .ski-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ski-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; }
+
+.ski-menu { position: relative; }
+.ski-menu [role=menu] { position: absolute; z-index: 5; right: 0; top: calc(100% + 0.25rem); min-width: 10rem; padding: 0.25rem; border: 1px solid var(--ski-edge); border-radius: 0.5rem; background: var(--ski-raised); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
+.ski-edit .ski-menu [role=menuitem] { display: flex; width: 100%; align-items: center; gap: 0.6rem; min-height: 2rem; padding: 0 0.6rem; border-radius: 0.3rem; color: var(--ski-ink); }
+.ski-edit .ski-menu [role=menuitem]:is(:hover, :focus) { background: var(--ski-pressed); }
+
+/* ---------------------------------------------------------------- The top */
+
+.ski-edit-head { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.75rem; border-bottom: 1px solid var(--ski-line); background: var(--ski-board); }
+.ski-edit-head > b { font-family: var(--ski-font-title); font-size: 1.25rem; color: var(--ski-ink); }
+.ski-edit-head :is(.ski-button, .ski-icon, .ski-pick) { flex: none; }
+.ski-edit-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ski-font-code); font-size: 0.8125rem; color: var(--ski-text); }
+.ski-edit-saved { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 5.5rem; color: var(--ski-muted); }
+.ski-edit-saved[data-status=saved] svg { color: var(--ski-good); }
+.ski-edit-saved:not([data-status=saved], [data-status=saving]) { color: var(--ski-warning); font-weight: 700; }
+.ski-edit-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--ski-line); background: var(--ski-raised); color: var(--ski-ink); }
+.ski-edit-notice[data-bad] { box-shadow: inset 4px 0 0 var(--ski-warning); }
+.ski-edit-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
+.ski-edit-two h3 { font-weight: 700; }
+.ski-edit-two pre { max-height: 9rem; margin: 0.25rem 0 0.5rem; padding: 0.5rem; overflow: auto; border: 1px solid var(--ski-line); border-radius: 0.35rem; background: var(--ski-code); font-size: 0.8125rem; white-space: pre-wrap; }
+
+/* --------------------------------------------------------------- The slides */
+
+.ski-talk-edit { position: relative; display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 14.5rem; min-height: 0; }
+.ski-slides { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ski-line); background: var(--ski-board); }
+.ski-slides > ol { flex: 1; min-height: 0; margin: 0; padding: 0.4rem; overflow-y: auto; list-style: none; }
+.ski-slides > ol > li {
+  position: relative; display: grid; grid-template-columns: 1.35rem 1fr; gap: 0.15rem 0.2rem; padding: 0.5rem 0.5rem 0.5rem 0.35rem; border-radius: 0.5rem;
+}
+.ski-edit .ski-slides > ol > li > button { grid-column: 2; display: grid; gap: 0.15rem; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.ski-slides > ol > li > button::after { content: ''; position: absolute; inset: 0; border: 2px solid transparent; border-radius: 0.5rem; }
+.ski-slides > ol > li[data-current] { background: var(--ski-pressed); }
+.ski-slides > ol > li[data-current] > button::after { border-color: var(--ski-focus); }
+.ski-slides > ol > li > button:focus-visible { outline: none; }
+.ski-slides > ol > li > button:focus-visible::after { outline: 3px solid var(--ski-focus); outline-offset: 1px; }
+.ski-slides > ol > li > i { font-style: normal; font-size: 0.75rem; color: var(--ski-muted); }
+.ski-slides li > button > b, .ski-slides li > button > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ski-slides button > small { white-space: normal; }
+.ski-slides button > b { color: var(--ski-ink); font-size: 0.8125rem; }
+.ski-stands { display: inline-flex; align-items: center; gap: 0.2rem; width: max-content; max-width: 100%; padding: 0 0.45rem 0 0.25rem; border: 1px solid var(--ski-edge); border-radius: 1rem; color: var(--ski-ink); font-size: 0.75rem; font-weight: 600; line-height: 1.3rem; }
+.ski-edit :is(.ski-stands, .ski-slides-note) svg { width: 0.9rem; height: 0.9rem; flex: none; }
+.ski-slides-note { display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--ski-line); background: var(--ski-raised); color: var(--ski-ink); font-size: 0.8125rem; font-weight: 600; }
+.ski-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.25rem; background: var(--ski-backdrop); outline: 1px solid var(--ski-line); }
+.ski-thumb .ski-beat { animation: none !important; }
+.ski-thumb .ski-stage, .ski-work-stage .ski-stage { position: absolute; inset: 0; }
+.ski-slides-tools { display: flex; align-items: center; padding: 0.4rem; border-top: 1px solid var(--ski-line); }
+.ski-edit .ski-slides-tools .ski-button { padding: 0 0.5rem; }
+.ski-edit .ski-slides-tools .ski-icon { min-width: 1.65rem; }
+
+/* -------------------------------------------------------------- One slide */
+
+.ski-work { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; min-height: 0; padding: 0.6rem 0.75rem 0; }
+.ski-work-slide { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
+.ski-work-stage { position: relative; flex: 1 1 46%; min-height: 0; overflow: hidden; border-radius: 0.4rem; background: var(--ski-backdrop); }
+.ski-work-slide .ski-work-stage { cursor: text; outline: 1px solid var(--ski-line); }
+.ski-work-stage > div { position: absolute; inset: 0; }
+.ski-work-stage > p:first-child { display: grid; place-content: center; height: 100%; padding: 1rem; text-align: center; color: var(--ski-muted); }
+.ski-edit .ski-full { position: absolute; inset: auto 0.5rem 0.5rem auto; padding: 0.25rem 0.6rem; border-radius: 0.35rem; background: var(--ski-raised); color: var(--ski-warning); }
+.ski-message { padding: 0.35rem 0.6rem; border-radius: 0.35rem; background: var(--ski-raised); color: var(--ski-ink); }
+.ski-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.ski-steps > span { margin-right: 0.25rem; font-weight: 600; }
+.ski-edit .ski-steps button { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border: 1px solid var(--ski-line); border-radius: 0.35rem; background: var(--ski-board); font-weight: 600; }
+.ski-writing { flex: 1 1 54%; display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.75rem; min-height: 0; }
+.ski-things, .ski-notes { min-height: 0; padding: 2px 2px 0.75rem; overflow-y: auto; }
+.ski-things { display: flex; flex-direction: column; gap: 0.6rem; }
+.ski-things > * { flex: none; }
+.ski-edit #ski-notes { flex: 1 0 auto; font-size: 1rem; }
+
+.ski-card-edit { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.35rem 0.6rem 0.6rem; border: 1px solid var(--ski-line); border-radius: 0.5rem; background: var(--ski-raised); }
+.ski-card-edit > header { display: flex; align-items: center; gap: 0.4rem; color: var(--ski-ink); }
+.ski-edit .ski-card-edit > header .ski-icon { min-width: 1.75rem; min-height: 1.75rem; }
+.ski-card-edit pre { padding: 0.4rem 0.5rem; border-radius: 0.35rem; background: var(--ski-code); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }
+.ski-write { display: flex; flex-direction: column; }
+.ski-write-tools { display: flex; margin-top: -0.25rem; }
+.ski-picture-card { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; }
+.ski-picture-card > div { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.ski-picture-card small { overflow-wrap: anywhere; }
+.ski-edit .ski-picture-card img { width: 7rem; max-height: 6rem; object-fit: contain; border-radius: 0.25rem; background: var(--ski-backdrop); }
+.ski-picture-card img:not([data-gone]) + .ski-warning { display: none; }
+.ski-picture-card img[data-gone] { display: none; }
+.ski-chart-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.ski-chart-card > .ski-field, .ski-chart-card > .ski-pair { width: 100%; }
+.ski-chart-card table { border-collapse: collapse; }
+.ski-chart-card :is(td, th) { padding: 0 0.25rem 0.25rem 0; text-align: left; vertical-align: top; font-weight: 400; }
+.ski-chart-card tbody th { min-width: 8rem; }
+.ski-chart-card td .ski-field { width: 5.5rem; }
+.ski-chart-card thead th { position: relative; }
+.ski-edit .ski-chart-card thead .ski-icon { min-height: 1.25rem; }
+.ski-standing > header { flex-wrap: wrap; }
+.ski-standing-one, .ski-standing-words { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.ski-standing-step { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--ski-line); }
+.ski-edit .ski-standing-step > h3 { font-size: 0.8125rem; font-weight: 700; color: var(--ski-muted); }
+.ski-standing-words > b { min-width: 4.5rem; color: var(--ski-ink); }
+.ski-standing-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+.ski-standing-line > .ski-field { flex: 1 1 14rem; }
+.ski-standing-line > .ski-choice { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.ski-edit .ski-standing-hidden button { color: var(--ski-ink); font-weight: 700; text-decoration: underline; }
+.ski-problems { margin: 0; padding: 0; list-style: none; color: var(--ski-text); }
+.ski-problems li { padding: 0.2rem 0; }
+.ski-edit .ski-problems button { color: var(--ski-warning); font-weight: 700; text-decoration: underline; }
+
+/* ---------------------------------------------------------------- The file */
+
+.ski-work-file { flex: 1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.75rem; min-height: 0; padding-bottom: 0.75rem; }
+.ski-work-file .ski-work-stage { aspect-ratio: 16 / 9; align-self: start; }
+.ski-file { display: flex; flex-direction: column; gap: 0.25rem; min-height: 0; }
+.ski-edit .ski-file textarea { flex: 1; min-height: 0; padding: 0.75rem; overflow: auto; font-family: var(--ski-font-code); font-size: 0.8125rem; line-height: 1.6; }
+.ski-file .ski-problems { max-height: 8rem; overflow-y: auto; }
+
+/* ---------------------------------------------------------- The whole talk */
+
+.ski-side { display: flex; flex-direction: column; gap: 1.25rem; min-height: 0; padding: 0.75rem; overflow-y: auto; border-left: 1px solid var(--ski-line); background: var(--ski-board); }
+.ski-side section { display: flex; flex-direction: column; gap: 0.5rem; }
+.ski-side h2 { font-size: 1rem; }
+.ski-time-box { display: flex; align-items: flex-end; }
+.ski-time-box .ski-field { flex: 1; }
+.ski-time-bars { max-height: max(7.5rem, 100vh - 33rem); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ski-time-bars li { display: grid; grid-template-columns: 1.4rem 1fr 2.4rem; align-items: center; gap: 0.3rem; min-height: 1.5rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ski-time-bars i { height: 0.6rem; }
+.ski-time-bars b { display: block; height: 100%; min-width: 2px; border-radius: 0.2rem; background: var(--ski-edge); }
+.ski-time-bars li[data-current] { color: var(--ski-ink); font-weight: 700; }
+.ski-time-bars li[data-current] b { background: var(--ski-focus); }
+.ski-time-bars small { text-align: right; }
+.ski-talk-words-panel .ski-choice { justify-content: space-between; }
+
+.ski-drop { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; border: 3px dashed var(--ski-focus); background: rgb(0 0 0 / 0.5); pointer-events: none; }
+.ski-drop p { padding: 1rem 1.5rem; border-radius: 0.5rem; background: var(--ski-raised); color: var(--ski-ink); font-size: 1.1rem; font-weight: 700; }
+.ski-dialog { width: min(34rem, calc(100vw - 2rem)); margin: auto; padding: 1.25rem; border: 1px solid var(--ski-edge); border-radius: 0.75rem; background: var(--ski-board); color: var(--ski-text); }
+.ski-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+.ski-dialog > * + * { margin-top: 0.75rem !important; }
+.ski-dialog h2 { font-size: 1.15rem; }
+.ski-dialog ul { padding-left: 1.2rem !important; }
+.ski-dialog footer { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.ski-dialog h3 { font-weight: 700; color: var(--ski-ink); }
+.ski-dialog a { color: var(--ski-ink); text-decoration: underline; }
+.ski-dialog a.ski-button { text-decoration: none; }
+.ski-dialog:has(.ski-versions) { max-height: calc(100dvh - 3rem); overflow-y: auto; }
+.ski-dialog :is(section, .ski-versions-save) > * + * { margin-top: 0.5rem !important; }
+.ski-versions-save footer { align-items: center; flex-wrap: wrap; }
+.ski-versions-save footer span { flex: 1; min-width: 12rem; }
+.ski-versions-host, .ski-versions-said { padding: 0.75rem; border: 1px solid var(--ski-line); border-radius: 0.5rem; background: var(--ski-raised); }
+.ski-dialog .ski-versions { padding: 0 !important; list-style: none; }
+.ski-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--ski-line); }
+.ski-versions li > span { flex: 1; min-width: 11rem; overflow-wrap: anywhere; }
+.ski-versions small { display: block; }
+.ski-versions-host a svg { display: inline; vertical-align: -0.125em; }
+@media (max-width: 30rem) { .ski-versions li > span { flex-basis: 100%; } }
+.ski-check { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.ski-side .ski-check input { accent-color: var(--ski-focus); }
+@media (prefers-reduced-motion: no-preference) {
+  .ski-edit-saved[data-status=saving] svg { animation: ski-turn 1s linear infinite; }
+}
+@keyframes ski-turn { to { transform: rotate(1turn); } }
+
+/* ------------------------------------------------------------- The manual */
+
+.ski-edit-body { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ski-edit-body > * { min-height: 0; }
+.ski-edit-view { display: contents; }
+.ski-edit-body[data-help] { grid-template-columns: minmax(0, 1fr) 24rem; }
+/* The slide matters more than the times while someone reads. */
+@media (max-width: 1500px) {
+  .ski-edit-body[data-help] .ski-talk-edit { grid-template-columns: 11.5rem minmax(0, 1fr); }
+  .ski-edit-body[data-help] .ski-side { display: none; }
+}
+.ski-manual { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.6rem 0 0 0; border-left: 1px solid var(--ski-line); background: var(--ski-board); color: var(--ski-text); font-size: 0.9375rem; line-height: 1.55; }
+.ski-edit .ski-manual:focus-visible { outline: none; box-shadow: inset 2px 0 0 var(--ski-focus); }
+.ski-manual > header { display: flex; align-items: center; padding: 0 0.6rem 0 1rem; }
+.ski-manual h2 { font-size: 1.05rem; }
+.ski-edit .ski-manual > input { width: auto; margin: 0 1rem; }
+.ski-manual-body { flex: 1; min-height: 0; padding: 0 1rem 1.5rem; overflow-y: auto; overflow-wrap: break-word; }
+.ski-manual-body :is(h3, h4) { color: var(--ski-ink); font-weight: 700; line-height: 1.3; scroll-margin-top: 0.5rem; }
+.ski-edit .ski-manual-body :is(h3, h4):focus { outline: none; }
+.ski-manual-body h3 { margin: 0.25rem 0 0.6rem; font-size: 1.2rem; }
+.ski-manual-body h4 { margin: 1.4rem 0 0.4rem; font-size: 1rem; }
+.ski-manual-body nav h3 { margin: 1rem 0 0.2rem; font-size: 0.875rem; }
+.ski-manual-body nav ul, .ski-manual-hits { margin: 0; padding: 0; list-style: none; }
+.ski-edit .ski-manual-body nav li button { width: 100%; min-height: 1.9rem; padding: 0 0.5rem; margin-left: -0.5rem; border-radius: 0.35rem; text-align: left; color: var(--ski-ink); }
+.ski-edit .ski-manual-body :is(nav li button, .ski-manual-hits button):hover { background: var(--ski-pressed); }
+.ski-edit .ski-manual-back { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.75rem; margin-bottom: 0.4rem; color: var(--ski-text); }
+.ski-manual-body article + nav { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--ski-line); }
+.ski-edit .ski-manual-hits button { display: grid; width: calc(100% + 1rem); margin-left: -0.5rem; padding: 0.4rem 0.5rem; border-radius: 0.35rem; text-align: left; }
+.ski-manual-hits b { color: var(--ski-ink); }
+
+.ski-manual-words > * { margin: 0 0 0.7rem; }
+.ski-manual-words :is(ul, ol) { padding-left: 1.3rem; }
+.ski-manual-words ul { list-style: disc; }
+.ski-manual-words ol { list-style: decimal; }
+.ski-manual-words li { margin: 0.3rem 0; padding-left: 0.1rem; }
+.ski-manual-words :is(b, strong) { color: var(--ski-ink); font-weight: 700; }
+.ski-manual-words a { color: var(--ski-ink); text-decoration: underline; text-underline-offset: 2px; }
+.ski-manual :is(p, li, td, dt, dd) code { padding: 0.05rem 0.3rem; border-radius: 0.25rem; background: var(--ski-code); font-family: var(--ski-font-code); font-size: 0.85em; }
+.ski-manual-words table { width: 100%; border-collapse: collapse; }
+.ski-manual-words :is(td, th) { padding: 0.35rem 0.5rem 0.35rem 0; border-bottom: 1px solid var(--ski-line); text-align: left; vertical-align: top; }
+.ski-manual-words th { color: var(--ski-ink); font-weight: 700; }
+.ski-manual dl { margin: 0 0 0.9rem; }
+.ski-manual dl > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.2rem 0.75rem; padding: 0.35rem 0; border-bottom: 1px solid var(--ski-line); }
+.ski-manual dt { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.25rem; color: var(--ski-ink); }
+.ski-manual dd { margin: 0; }
+.ski-manual kbd { align-self: flex-start; padding: 0 0.35rem; border: 1px solid var(--ski-edge); border-radius: 0.3rem; background: var(--ski-raised); font: inherit; font-size: 0.8125rem; white-space: nowrap; }
+.ski-manual figure { margin: 0 0 1rem; border: 1px solid var(--ski-line); border-radius: 0.45rem; overflow: hidden; }
+.ski-manual pre { max-height: 18rem; margin: 0; padding: 0.6rem 0.75rem; overflow: auto; background: var(--ski-code); font-family: var(--ski-font-code); font-size: 0.8125rem; line-height: 1.55; }
+.ski-manual figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.4rem; }
+.ski-manual-said:empty { display: none; }
+.ski-manual-said { margin: 0; padding: 0.5rem 1rem; border-top: 1px solid var(--ski-line); background: var(--ski-raised); color: var(--ski-ink); }
+
+/* ------------------------------------------------------- Less room than that */
+
+/*
+ * layout.ts says which layout there is room for. "side" is the slide with one
+ * panel beside it, "tall" one panel under it. Panels that are closed stay
+ * where they are, only not seen, so each keeps its place and its size.
+ */
+html:has(.ski-edit) { overscroll-behavior: none; }
+.ski-edit:not([data-layout=wide]) { position: fixed; left: 0; right: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.ski-edit-corner { display: contents; }
+
+.ski-edit:not([data-layout=wide]) {
+  .ski-talk-edit { grid-template: 'message' auto 'stage' auto 'steps' auto 'panel' minmax(0, 1fr) 'tabs' auto / minmax(0, 1fr); }
+  .ski-work, .ski-work-slide, .ski-work-file, .ski-writing { display: contents; }
+  .ski-message { grid-area: message; margin: 0.4rem 0.5rem; }
+  .ski-work-stage { grid-area: stage; height: min(56.25vw, var(--ski-room) * 0.42); aspect-ratio: auto; align-self: stretch; border-radius: 0; outline: none; }
+  .ski-step-bar { grid-area: steps; flex-wrap: nowrap; gap: 0.25rem; min-width: 0; padding: 0.15rem 0.25rem; border-bottom: 1px solid var(--ski-line); }
+  .ski-around { display: flex; flex: none; align-items: center; font-variant-numeric: tabular-nums; }
+  .ski-steps { flex-wrap: nowrap; min-width: 0; padding: 2px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .ski-steps > * { flex: none; }
+  .ski-steps > span { margin-left: 0.35rem; }
+
+  .ski-slides, .ski-things, .ski-notes, .ski-side, .ski-file { grid-area: panel; visibility: hidden; border: 0; overscroll-behavior: contain; }
+  .ski-things, .ski-notes, .ski-side, .ski-file { padding: 0.75rem; }
+  /* The last thing on a slide scrolls clear of the button that floats over it. */
+  .ski-things { padding-bottom: 5rem; }
+  .ski-side > * { display: none; }
+  .ski-step-bar > .ski-menu { position: absolute; z-index: 4; right: 0.75rem; bottom: 4.1rem; visibility: hidden; }
+  .ski-step-bar > .ski-menu > button { box-shadow: 0 2px 10px rgb(0 0 0 / 0.35); }
+  .ski-step-bar > .ski-menu [role=menu] { top: auto; bottom: calc(100% + 0.25rem); }
+  [data-panel=slides] .ski-slides, [data-panel=content] :is(.ski-things, .ski-step-bar > .ski-menu), [data-panel=notes] .ski-notes,
+  [data-panel=time] .ski-side, [data-panel=look] .ski-side, .ski-file { visibility: visible; }
+  [data-panel=time] .ski-time, [data-panel=look] .ski-side > :is(.ski-talk-words-panel, .ski-step-words) { display: flex; }
+
+  .ski-tabs { grid-area: tabs; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--ski-line); background: var(--ski-board); }
+  .ski-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 3.25rem; color: var(--ski-text); font-size: 0.75rem; font-weight: 600; }
+  .ski-tabs button svg { width: 1.25rem; height: 1.25rem; }
+  .ski-tabs button[aria-pressed=true] { color: var(--ski-ink); background: var(--ski-pressed); box-shadow: inset 0 2px 0 var(--ski-focus); }
+  .ski-tabs button:focus-visible { outline-offset: -3px; }
+
+  /* A row for each slide: its picture, then its name. */
+  .ski-slides > ol { overscroll-behavior: contain; }
+  .ski-slides > ol > li { grid-template-columns: 1.5rem 6.5rem minmax(0, 1fr); align-items: center; gap: 0.6rem; }
+  .ski-slides > ol > li > button { grid-column: 3; }
+  .ski-slides button > b { font-size: 0.9375rem; }
+  .ski-slides-tools { justify-content: space-between; gap: 0.25rem; }
+  .ski-slides-tools .ski-button { padding: 0 0.8rem; }
+
+  .ski-time-bars { max-height: none; }
+  .ski-time-box .ski-field { max-width: 14rem; }
+  .ski-notes #ski-notes { flex: none; min-height: 100%; }
+  .ski-chart-card .ski-sideways { max-width: 100%; }
+  .ski-edit-notice { max-height: 45%; overflow-y: auto; }
+  .ski-dialog { max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+  .ski-manual { position: absolute; z-index: 8; inset: 0 0 0 auto; width: 24rem; }
+  .ski-edit-body, .ski-edit-body[data-help] { position: relative; grid-template-columns: minmax(0, 1fr); }
+}
+.ski-edit[data-layout=side] {
+  .ski-talk-edit { grid-template: 'message message message' auto 'stage panel tabs' minmax(0, 1fr) 'steps panel tabs' auto / minmax(0, 1.1fr) minmax(0, 1fr) 4.5rem; }
+  .ski-work-stage { height: auto; }
+  .ski-step-bar { border-bottom: 0; border-top: 1px solid var(--ski-line); }
+  .ski-slides, .ski-things, .ski-notes, .ski-side { border-left: 1px solid var(--ski-line); }
+  .ski-tabs { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: minmax(2.75rem, 4.5rem); align-content: start; border-top: 0; border-left: 1px solid var(--ski-line); }
+  .ski-tabs button { min-height: 0; }
+  .ski-tabs button[aria-pressed=true] { box-shadow: inset 2px 0 0 var(--ski-focus); }
+  .ski-step-bar > .ski-menu { right: 5.25rem; bottom: 0.75rem; }
+  /* Over the panel and its buttons, so the slide stays in sight. */
+  .ski-manual { width: calc((100% - 4.5rem) / 2.1 + 4.5rem); }
+}
+
+/* A phone, either way up. */
+.ski-edit[data-small] {
+  .ski-edit-head { padding: 0 0.25rem 0 0.5rem; }
+  .ski-edit-corner > .ski-button { margin: 0 0.25rem; }
+  .ski-manual { width: auto; inset: 0; border: 0; display: grid; grid-template: 'find close' auto 'words words' minmax(0, 1fr) 'said said' auto / minmax(0, 1fr) auto; padding: 0; gap: 0; }
+  .ski-manual > header { grid-area: close; padding: 0.25rem; }
+  .ski-manual > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ski-manual > input { grid-area: find; align-self: center; margin: 0.25rem 0 0.25rem 0.75rem; }
+  .ski-manual-body { grid-area: words; border-top: 1px solid var(--ski-line); padding-top: 0.5rem; }
+  .ski-manual-said { grid-area: said; }
+  .ski-edit-two { grid-template-columns: minmax(0, 1fr); }
+  .ski-full { font-size: 0.75rem; }
+  .ski-full span { display: none; }
+}
+@media (max-width: 639px) {
+  .ski-edit-head > b, .ski-edit-file { display: none; }
+}
+@media (max-width: 350px) {
+  .ski-edit-corner > .ski-main span { display: none; }
+}
+.ski-edit[data-small][data-layout=tall] {
+  .ski-edit-head { gap: 0; }
+  .ski-edit-head > b, .ski-edit-file { display: none; }
+}
+.ski-edit[data-small][data-layout=side] .ski-step-bar > .ski-menu [role=menu] { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* While someone types there is little left, so only the slide and the box stay. */
+.ski-edit[data-keyboard] {
+  .ski-step-bar, .ski-tabs, .ski-full { display: none; }
+  .ski-things { padding-bottom: 1rem; }
+}
+.ski-edit[data-keyboard][data-layout=tall] .ski-work-stage { height: calc(var(--ski-room) * 0.26); }
+.ski-edit[data-keyboard][data-layout=side] .ski-talk-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+
+/* A finger is about 44 pixels wide, and an iPhone zooms in on words under 16. */
+.ski-edit[data-touch] {
+  .ski-edit-head { min-height: 3rem; }
+  button, summary { touch-action: manipulation; }
+  .ski-button, .ski-icon, .ski-pick button, .ski-menu [role=menuitem], .ski-card-edit > header .ski-icon, .ski-chart-card thead .ski-icon { min-height: 2.75rem; }
+  .ski-button, .ski-icon, .ski-card-edit > header .ski-icon, .ski-slides-tools .ski-icon, .ski-pick button { min-width: 2.75rem; }
+  .ski-steps button { min-width: 2.75rem; height: 2.75rem; }
+  input:not([type=checkbox], [type=file]), select, textarea, .ski-choice select, .ski-mono, .ski-file textarea { min-height: 2.75rem; font-size: 1rem; }
+  .ski-write-tools { margin-top: 0; }
+  .ski-choice { justify-content: space-between; }
+  .ski-time-bars li { min-height: 2.75rem; }
+  .ski-problems button, .ski-manual-back { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+  .ski-manual-body nav li button { min-height: 2.75rem; }
+  .ski-check { min-height: 2.75rem; }
+  .ski-check input { width: 1.4rem; height: 1.4rem; }
+}
+.ski-present-here { display: grid; gap: 0.35rem; }
+.ski-present-here > p + button { margin-top: 0.75rem; }

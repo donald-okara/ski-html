@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "declaration": true, "emitDeclarationOnly": true, "rootDir": ".", "outDir": "dist" },
+  "include": [],
+  "files": ["src/index.ts", "src/format/index.ts", "themes/alpenglow/index.tsx", "themes/alpenglow/cues.ts", "themes/alpenglow/sunguch/index.tsx", "cli/page.mjs", "cli/zip.mjs", "cli/bundle.mjs"]
+}

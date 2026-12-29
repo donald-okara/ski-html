@@ -1,0 +1,252 @@
+/*
+ * Alpenglow, in light and dusk. It goes after ski.css.
+ *
+ * Every rule starts with [data-ski-theme="ski"], which Ski puts around its own
+ * views, so this look can share a page with another. To change a colour, load a
+ * stylesheet after this one with the same first line and the variable you want.
+ */
+@import "./fonts/fonts.css";
+
+[data-ski-theme="ski"] {
+  color-scheme: light;
+  --ski-font-title: "Anybody", system-ui, sans-serif;
+  --ski-font-body: "Onest", system-ui, sans-serif;
+  --ski-font-code: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ski-accent: #7a3fc4;
+  --ski-focus: #7a3fc4;
+  --ski-on-focus: #ffffff;
+  --ski-board: #ffffff;
+  --ski-backdrop: #f3eef8;
+  --ski-raised: #f7f3fb;
+  --ski-code: #f7f3fb;
+  --ski-ink: #2b1238;
+  --ski-text: #4a3357;
+  --ski-muted: #6c587a;
+  --ski-line: #e6ddee;
+  --ski-edge: #8e78a2;
+  --ski-track: #e6ddee;
+  --ski-link: #7a3fc4;
+  --ski-good: #17734a;
+  --ski-warning: #a33f12;
+  --ski-code-word: #7a3fc4;
+  --ski-code-text: #a33f12;
+  --ski-code-note: #6c587a;
+
+  /* The glow, the ski tracks, the mountain and the charts */
+  --alp-tip: #9565df;
+  --alp-tail: #e0521b;
+  --alp-run: #8e78a2;
+  --alp-groove: #ece5f2;
+  --alp-tint: #fbede8;
+  --alp-far: #f5f0fa;
+  --alp-lit-1: #f1eaf8;
+  --alp-lit-2: #e7ddf2;
+  --alp-lit-3: #dccfea;
+  --alp-dim-1: #cdbce0;
+  --alp-dim-2: #bca8d3;
+  --alp-dim-3: #ad97c7;
+  --alp-series-1: #7f43cc;
+  --alp-series-2: #d24e19;
+  --alp-series-3: #00809a;
+  --alp-series-4: #8a6a12;
+
+  /* Sunguch, in a summer coat */
+  --sunguch-tip: #9565df;
+  --sunguch-tail: #e0521b;
+  --sunguch-coat: #41205a;
+  --sunguch-face: #f8f1fd;
+  --sunguch-eye: #2a1038;
+  --sunguch-nose: #b23a6b;
+  --sunguch-blush: #f2b9a4;
+}
+.ski-dark[data-ski-theme="ski"], .ski-dark [data-ski-theme="ski"] {
+  color-scheme: dark;
+  --ski-accent: #d4baf6;
+  --ski-focus: #d4baf6;
+  --ski-on-focus: #1c1029;
+  --ski-board: #1c1029;
+  --ski-backdrop: #120a1c;
+  --ski-raised: #271838;
+  --ski-code: #271838;
+  --ski-ink: #fbf7ff;
+  --ski-text: #ddd0e9;
+  --ski-muted: #b3a1c4;
+  --ski-line: #3d2a52;
+  --ski-edge: #8b72a6;
+  --ski-track: #3d2a52;
+  --ski-link: #d4baf6;
+  --ski-good: #7fd6a8;
+  --ski-warning: #ffaa86;
+  --ski-code-word: #d4baf6;
+  --ski-code-text: #ffaa86;
+  --ski-code-note: #b3a1c4;
+
+  --alp-tip: #d4baf6;
+  --alp-tail: #f0784c;
+  --alp-run: #8b72a6;
+  --alp-groove: #33224a;
+  --alp-tint: #3a1f36;
+  --alp-far: #25173a;
+  --alp-lit-1: #4c3669;
+  --alp-lit-2: #432e5e;
+  --alp-lit-3: #3a2752;
+  --alp-dim-1: #2f1f45;
+  --alp-dim-2: #291a3d;
+  --alp-dim-3: #231535;
+  --alp-series-1: #a878e6;
+  --alp-series-2: #e2683a;
+  --alp-series-3: #1d9dba;
+  --alp-series-4: #a8861f;
+
+  /* and in a winter one */
+  --sunguch-tip: #d4baf6;
+  --sunguch-tail: #f0784c;
+  --sunguch-coat: #e9ddf6;
+  --sunguch-face: #ffffff;
+  --sunguch-eye: #2a1038;
+  --sunguch-nose: #b23a6b;
+  --sunguch-blush: #f7c3ae;
+}
+
+/* ---------------------------------------------------------------------- Type */
+
+[data-ski-theme="ski"] .ski-scene-title { color: var(--ski-ink); font-weight: 850; font-stretch: 135%; letter-spacing: -0.015em; line-height: 1.08; font-size: 1.55rem; }
+[data-ski-theme="ski"] .ski-text :is(h1, h2, h3, h4) { font-family: var(--ski-font-title); font-stretch: 125%; font-weight: 800; }
+[data-ski-theme="ski"] .ski-text h3 { color: var(--ski-ink); }
+[data-ski-theme="ski"] :is(pre, code) { font-stretch: 87.5%; }
+[data-ski-theme="ski"] .ski-text a { font-weight: 500; }
+@container (min-width: 720px) {
+  [data-ski-theme="ski"] .ski-scene-title { font-size: 2.5rem; }
+  [data-ski-theme="ski"] .ski-board .ski-text { font-size: 1.3rem; }
+}
+@media (max-height: 480px) {
+  [data-ski-theme="ski"] .ski-board .ski-scene-title { font-size: 1.45rem; }
+}
+
+/* A list item starts with two ski tracks. The newest step's tracks glow. */
+[data-ski-theme="ski"] .ski-text ul { list-style: none; padding-left: 0; }
+[data-ski-theme="ski"] .ski-text ul > li { position: relative; padding-left: 1.55em; }
+[data-ski-theme="ski"] .ski-text ul > li::before {
+  content: ""; position: absolute; left: 0.18em; top: 0.33em; width: 0.6em; height: 0.72em; border-radius: 0.06em;
+  transform: skewX(-14deg); background: var(--alp-run);
+  -webkit-mask: linear-gradient(90deg, #000 34%, transparent 34% 66%, #000 66%); mask: linear-gradient(90deg, #000 34%, transparent 34% 66%, #000 66%);
+}
+[data-ski-theme="ski"] .ski-beat-in:not(:has(~ .ski-beat-in)) .ski-text ul > li:last-child::before { background: linear-gradient(var(--alp-tip), var(--alp-tail)); }
+[data-ski-theme="ski"] .ski-beat-in:not(:has(~ .ski-beat-in)) .ski-text ul > li { color: var(--ski-ink); }
+
+/* ------------------------------------------------------------- Reader's board */
+
+[data-ski-theme="ski"] .ski-frame { box-shadow: 0 10px 30px rgb(43 18 56 / 0.12); }
+/* All on one page: a sheet of paper, whatever the page around it is like. */
+[data-ski-theme="ski"] .ski-article { padding: clamp(1.15rem, 4vw, 2.5rem); border-radius: 0.6rem; background: var(--ski-board); }
+[data-ski-theme="ski"] .ski-progress-track i { background: linear-gradient(90deg, var(--alp-tip), var(--alp-tail)); }
+[data-ski-theme="ski"] .ski-character-side { padding-bottom: 0.75rem; }
+[data-ski-theme="ski"] .alp-pair { width: 0.8em; height: 1.05em; fill: var(--alp-tail); }
+
+/* ------------------------------------------------------- Code, charts, numbers */
+
+[data-ski-theme="ski"] .ski-code-line { padding-left: 1.1em; }
+[data-ski-theme="ski"] .ski-code-here {
+  border-radius: 0 0.35em 0.35em 0;
+  background:
+    linear-gradient(var(--alp-tip), var(--alp-tail)) 0 0 / 0.24em 100% no-repeat,
+    linear-gradient(var(--alp-tip), var(--alp-tail)) 0.48em 0 / 0.24em 100% no-repeat,
+    var(--alp-tint);
+}
+[data-ski-theme="ski"] .ski-qr { width: 100%; }
+[data-ski-theme="ski"] .ski-qr figcaption { font-family: var(--ski-font-code); font-stretch: 87.5%; font-weight: 600; }
+[data-ski-theme="ski"] .ski-qr figcaption a { color: var(--ski-link); }
+
+[data-ski-theme="ski"] .ski-number { width: 100%; container-type: inline-size; }
+/* A big number is a mountain: light on top, shadow below. */
+[data-ski-theme="ski"] .ski-number-value {
+  font-weight: 900; font-stretch: 140%; letter-spacing: -0.03em; line-height: 0.98; white-space: nowrap;
+  font-size: min(6.5rem, 112cqw / var(--ski-letters));
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image:
+    linear-gradient(var(--ski-ink), var(--ski-ink)),
+    conic-gradient(from 135deg at 50% 0, var(--ski-ink) 90deg, transparent 0),
+    conic-gradient(from 130deg at 50% 0, var(--ski-ink) 100deg, transparent 0),
+    linear-gradient(var(--alp-tail) 18%, var(--alp-tip) 62%);
+  background-size: 100% 46%, 0.62em 0.32em, 0.43em 0.17em, 100% 100%;
+  background-position: 0 100%, 0.1em 0.45em, 0.34em 0.42em, 0 0;
+  background-repeat: no-repeat, repeat-x, repeat-x, no-repeat;
+}
+[data-ski-theme="ski"] .ski-number-unit { color: inherit; font-size: 0.6em; }
+[data-ski-theme="ski"] .ski-number-line { display: none; }
+[data-ski-theme="ski"] .ski-chart-title { font-weight: 600; }
+[data-ski-theme="ski"] .ski-number .ski-chart-note { margin-top: 0.5rem; }
+
+/* ---------------------------------------------------- The stage: 1920 x 1080 */
+
+[data-ski-theme="ski"] .ski-canvas-content { padding: 84px 90px 84px 250px; }
+[data-ski-theme="ski"] .ski-canvas:has(.ski-canvas-character) .ski-canvas-content { padding-right: 40px; }
+[data-ski-theme="ski"] .ski-canvas-character { width: 600px; padding: 0 10px 64px 0; }
+/* Snow for Sunguch to stand on */
+[data-ski-theme="ski"] .ski-canvas:has(.ski-canvas-character):not(.ski-canvas-title)::before {
+  content: ""; position: absolute; inset: 900px 0 0 0; z-index: -1; background: var(--ski-raised);
+  clip-path: path("M0 130L190 110C560 65 900 100 1220 85S1700 25 1920 40V180H0Z");
+}
+[data-ski-theme="ski"] .alp-count { font: 750 34px var(--ski-font-title); font-stretch: 115%; fill: var(--ski-ink); }
+[data-ski-theme="ski"] .alp-count tspan { font-size: 26px; font-weight: 500; fill: var(--ski-muted); }
+.ski-dark [data-ski-theme="ski"] .alp-tracks { opacity: 0.55; }
+
+[data-ski-theme="ski"] .ski-canvas .ski-scene-title { font-size: 78px; margin-bottom: 0.62em; }
+[data-ski-theme="ski"] .ski-canvas .ski-text { font-size: 46px; line-height: 1.35; font-weight: 450; }
+[data-ski-theme="ski"] .ski-canvas .ski-text li { font-size: 50px; line-height: 1.25; margin-block: 0 36px; }
+[data-ski-theme="ski"] .ski-canvas .ski-text li:last-child { margin-bottom: 0; }
+[data-ski-theme="ski"] .ski-canvas .ski-beat + .ski-beat, [data-ski-theme="ski"] .ski-canvas .ski-beat > * + * { margin-top: 36px; }
+[data-ski-theme="ski"] .ski-canvas .ski-chart-title { font-size: 44px; font-weight: 500; color: var(--ski-text); }
+[data-ski-theme="ski"] .ski-canvas .ski-chart-note { font-size: 32px; }
+[data-ski-theme="ski"] .ski-canvas .ski-number-value { font-size: min(430px, 112cqw / var(--ski-letters)); }
+[data-ski-theme="ski"] .ski-canvas .ski-number .ski-chart-note { font-size: 42px; margin-top: 0; }
+[data-ski-theme="ski"] .ski-canvas .ski-code pre { font-size: 36px; line-height: 1.8; }
+[data-ski-theme="ski"] .ski-canvas .ski-code-line { min-height: 1.8em; }
+
+[data-ski-theme="ski"] .ski-canvas-title .ski-canvas-content, [data-ski-theme="ski"] .ski-canvas-title:has(.ski-canvas-character) .ski-canvas-content { padding-right: 760px; }
+[data-ski-theme="ski"] .ski-canvas-title .ski-scene-title { font-size: 148px; line-height: 1; margin-bottom: 0.3em; }
+[data-ski-theme="ski"] .ski-canvas-title .ski-text { max-width: 860px; }
+[data-ski-theme="ski"] .ski-canvas-title .ski-canvas-character { position: absolute; left: 1086px; bottom: 56px; width: 330px; padding: 0; }
+
+/* On the left, everything trades places. */
+[data-ski-theme="ski"] .ski-canvas-left .ski-canvas-content { padding: 84px 120px 84px 40px; }
+[data-ski-theme="ski"] .ski-canvas-left .ski-canvas-character { padding: 0 0 64px 130px; width: 680px; }
+/* On the title the whole mountain turns round. */
+[data-ski-theme="ski"] .ski-canvas-title.ski-canvas-left:has(.ski-canvas-character) .ski-canvas-content { padding: 84px 90px 84px 920px; }
+[data-ski-theme="ski"] .ski-canvas-title.ski-canvas-left .ski-canvas-character { left: 504px; width: 330px; padding: 0; }
+[data-ski-theme="ski"] .ski-canvas-title.ski-canvas-left .alp-peak { transform: scaleX(-1); }
+/* Two of them: snow under both, and the words above. */
+[data-ski-theme="ski"] .ski-canvas-two .ski-canvas-content { padding: 70px 90px 0 250px; }
+[data-ski-theme="ski"] .ski-canvas-title.ski-canvas-two .ski-canvas-content { padding-right: 700px; }
+[data-ski-theme="ski"] .ski-canvas-title.ski-canvas-two .ski-scene-title { font-size: 104px; }
+[data-ski-theme="ski"] .ski-canvas-pair { padding: 0 90px 50px 190px; }
+[data-ski-theme="ski"] .ski-canvas-two:not(.ski-canvas-title)::before {
+  content: ""; position: absolute; inset: 900px 0 0 0; z-index: -1; background: var(--ski-raised);
+  clip-path: path("M0 130L190 110C560 65 900 100 1220 85S1700 25 1920 40V180H0Z");
+}
+/* What someone says: a card of fresh snow, with the glow along its top. */
+[data-ski-theme="ski"] .ski-bubble {
+  --ski-say-board: var(--ski-board); --ski-say-edge: var(--alp-run);
+  border-width: 0.05em; border-radius: 0.35em; padding-top: 0.85em; font-weight: 550; box-shadow: 0 0.25em 0.9em rgb(43 18 56 / 0.14);
+}
+[data-ski-theme="ski"] .ski-bubble::before { content: ""; position: absolute; inset: 0 0 auto; height: 0.2em; border-radius: 0.35em 0.35em 0 0; background: linear-gradient(90deg, var(--alp-tip), var(--alp-tail)); }
+[data-ski-theme="ski"] .ski-bubble::after { border-width: 0 0.05em 0.05em 0; }
+[data-ski-theme="ski"] .ski-pair-spot .ski-bubble::after { border-width: 0 0 0.05em 0.05em; }
+[data-ski-theme="ski"] .ski-pair-spot .ski-bubble[data-from=right]::after { border-width: 0.05em 0.05em 0 0; }
+
+/* A QR code gets the right half to itself, as big as it goes. */
+[data-ski-theme="ski"] .ski-canvas-scene:has(.ski-qr) { padding-right: 760px; }
+[data-ski-theme="ski"] .ski-canvas-scene:has(.ski-qr) .ski-notch:has(.ski-qr) { position: absolute; right: 100px; top: 130px; width: 620px; zoom: normal; }
+[data-ski-theme="ski"] .ski-canvas:has(.ski-qr) .ski-canvas-character { position: absolute; left: 700px; bottom: 40px; width: 420px; padding: 0; }
+[data-ski-theme="ski"] .ski-canvas:has(.ski-qr):has(.ski-canvas-character) .ski-canvas-scene { padding-bottom: 330px; }
+[data-ski-theme="ski"] .ski-canvas:has(.ski-qr):has(.ski-canvas-character > .ski-say) .ski-canvas-scene { padding-bottom: 600px; }
+[data-ski-theme="ski"] .ski-canvas-two .ski-canvas-scene:has(.ski-qr) { padding-right: 560px; min-height: 560px; }
+[data-ski-theme="ski"] .ski-canvas-two .ski-canvas-scene:has(.ski-qr) .ski-notch:has(.ski-qr) { top: 50px; width: 420px; }
+[data-ski-theme="ski"] .ski-canvas .ski-qr { width: auto; }
+[data-ski-theme="ski"] .ski-canvas .ski-qr figcaption { font-size: 34px; width: auto; max-width: none; }
+[data-ski-theme="ski"] .ski-canvas .alp-pair { width: 34px; height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Moving a parent would move the frame's anchor too. */
+  [data-ski-theme="ski"] .ski-canvas .ski-beat-in:has(.ski-qr) { animation-name: alp-show; }
+}
+@keyframes alp-show { from { opacity: 0; } }

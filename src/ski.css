@@ -1,0 +1,464 @@
+/*
+ * Ski's layout. It needs no other stylesheet.
+ *
+ * A theme changes the variables below, and may add rules for any class here.
+ * Put the theme's stylesheet after this one.
+ */
+:root {
+  --ski-font-title: system-ui, sans-serif;
+  --ski-font-body: system-ui, sans-serif;
+  --ski-font-code: ui-monospace, Menlo, Consolas, monospace;
+
+  --ski-accent: #0b57d0;   /* titles, markers and progress; a theme's accents take turns here */
+  --ski-focus: #0b57d0;    /* the ring around what has the keyboard, and the Next button */
+  --ski-on-focus: #fff;    /* text on the Next button */
+  --ski-board: #fff;       /* behind a scene */
+  --ski-backdrop: #e9eaee; /* around the board */
+  --ski-raised: #f3f4f7;   /* buttons, quotes and table heads */
+  --ski-code: #f3f4f7;     /* behind code */
+  --ski-ink: #16181d;      /* headings, code and values */
+  --ski-text: #2b2f3a;     /* ordinary text */
+  --ski-muted: #5b6070;    /* labels and notes */
+  --ski-line: #d5d8e0;     /* borders and grid lines */
+  --ski-edge: #8a90a0;     /* borders of buttons */
+  --ski-track: #d5d8e0;    /* progress still to come */
+  --ski-link: #0b57d0;
+  --ski-good: #187a3c;
+  --ski-warning: #8a5300;
+}
+
+/* Browser defaults, cleared inside Ski only. In a layer, so anything can override them. */
+@layer base {
+  .ski, .ski *, .ski ::before, .ski ::after { box-sizing: border-box; }
+  .ski { color: var(--ski-text); font-family: var(--ski-font-body); line-height: 1.5; }
+  .ski :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, pre, dl, dd, ul, ol) { margin: 0; padding: 0; }
+  .ski :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; }
+  .ski :where(button) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+  .ski :where(img, svg, video, iframe) { display: block; }
+  .ski :where(pre, code) { font-family: var(--ski-font-code); }
+}
+
+/* For screen readers only */
+.ski-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ski-quiet { color: var(--ski-muted); }
+.ski-warning { color: var(--ski-warning); }
+.ski-sideways { overflow-x: auto; }
+
+/* -------------------------------------------------------------- Written text */
+
+.ski-text { color: var(--ski-text); font-size: 0.875rem; line-height: 1.625; }
+@media (min-width: 40rem) { .ski-text { font-size: 1rem; } }
+:where(.ski-text > :not(:last-child)) { margin-bottom: 1rem; }
+
+.ski-text h1, .ski-text h2, .ski-text h3, .ski-text h4 {
+  color: var(--ski-ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 1.75em;
+  margin-bottom: 0.5em;
+  line-height: 1.25;
+}
+.ski-text h1 { font-size: 1.75rem; border-bottom: 1px solid var(--ski-line); padding-bottom: 0.3em; }
+.ski-text h2 { font-size: 1.4rem; border-bottom: 1px solid var(--ski-line); padding-bottom: 0.25em; }
+.ski-text h3 { font-size: 1.15rem; color: var(--ski-accent); }
+.ski-text p { margin-top: 0.75em; margin-bottom: 0.75em; line-height: 1.75; }
+.ski-text ul, .ski-text ol { margin-top: 0.5em; margin-bottom: 0.75em; padding-left: 1.5em; }
+.ski-text ul { list-style-type: disc; }
+.ski-text ol { list-style-type: decimal; }
+.ski-text li { margin-top: 0.35em; margin-bottom: 0.35em; line-height: 1.6; }
+.ski-text li::marker { color: var(--ski-accent); }
+.ski-text blockquote {
+  border-left: 3px solid var(--ski-accent);
+  padding: 0.75em 1.25em;
+  background-color: var(--ski-raised);
+  border-radius: 0 0.375rem 0.375rem 0;
+  margin: 1.25em 0;
+}
+.ski-text blockquote p { margin: 0; }
+.ski-text code {
+  font-family: var(--ski-font-code);
+  font-size: 0.85em;
+  background-color: var(--ski-code);
+  border: 1px solid var(--ski-line);
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+  color: var(--ski-ink);
+}
+.ski-text pre { background-color: var(--ski-code); border: 1px solid var(--ski-line); border-radius: 0.5rem; padding: 1rem; margin: 1.25em 0; overflow-x: auto; }
+.ski-text pre code { background-color: transparent; border: none; padding: 0; font-size: 0.85rem; line-height: 1.6; }
+.ski-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.625rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--ski-line);
+  font-family: var(--ski-font-code);
+  font-size: 11px;
+  color: var(--ski-muted);
+}
+.ski-copy { display: flex; align-items: center; color: var(--ski-muted); font-size: 0.75rem; line-height: calc(1 / 0.75); cursor: pointer; transition: color 0.15s; }
+.ski-copy:hover { color: var(--ski-ink); }
+.ski-copied { color: var(--ski-good); }
+.ski-text a { color: var(--ski-link); text-decoration: underline; text-underline-offset: 3px; transition: color 0.15s ease; }
+.ski-text hr { border: none; border-top: 1px solid var(--ski-line); margin: 2em 0; }
+.ski-text table { width: 100%; border-collapse: collapse; margin: 1.25em 0; }
+.ski-text th, .ski-text td { border: 1px solid var(--ski-line); padding: 0.6em 0.8em; text-align: left; }
+.ski-text th { background-color: var(--ski-raised); font-weight: 600; color: var(--ski-ink); }
+.ski-text img { max-width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid var(--ski-line); margin: 1.5em auto; display: block; }
+
+/* ------------------------------------------------------------ Scenes and steps */
+
+.ski-scene-title {
+  font-family: var(--ski-font-title);
+  font-weight: 700;
+  color: var(--ski-accent);
+  font-size: 2.1rem;
+  line-height: 1.05;
+  margin-bottom: 0.5em;
+  text-wrap: balance;
+}
+.ski-beat + .ski-beat { margin-top: 1.1rem; }
+.ski-beat > * + * { margin-top: 1.1rem; }
+.ski-beat .ski-text > :first-child { margin-top: 0; }
+.ski-beat .ski-text > :last-child { margin-bottom: 0; }
+.ski-beat .ski-text { font-size: 1.125rem; }
+
+/* Everything on one page */
+:where(.ski-article > :not(:last-child)) { margin-bottom: 2.5rem; }
+:where(.ski-article-scene > :not(:last-child)) { margin-bottom: 1.25rem; }
+
+@keyframes ski-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ski-grow { from { transform: scaleX(0); } }
+@keyframes ski-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ski-dot { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ski-beat-in { animation: ski-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .ski-beat-in .ski-chart-bar { animation: ski-grow 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+  .ski-beat-in .ski-chart-line { stroke-dasharray: 1; animation: ski-draw 0.8s ease-out; }
+  .ski-beat-in .ski-chart-dot { animation: ski-dot 0.3s 0.5s backwards; }
+  .ski-progress-track i { transition: transform 0.2s; }
+}
+
+/* A piece built in Compose. The picture sets the size; video and live sit on top. */
+.ski-compose-screen { position: relative; overflow: hidden; border-radius: 0.6rem; border: 1px solid var(--ski-line); background: #000; }
+.ski-compose-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ski-compose figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-top: 0.6rem; font-size: 0.85rem; color: var(--ski-muted); }
+.ski-compose button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--ski-edge); border-radius: 0.4rem; background: var(--ski-raised); color: var(--ski-ink); cursor: pointer; }
+.ski-compose button:first-child { border-color: var(--ski-accent); }
+.ski-compose button:focus-visible { outline: 2px solid var(--ski-focus); outline-offset: 3px; }
+
+.ski-missing { border: 1px dashed var(--ski-warning); border-radius: 0.4rem; padding: 0.8rem 1rem; color: var(--ski-warning); font-size: 0.9rem; }
+
+/* Code and QR codes inside a theme's Box. */
+.ski-code { position: relative; }
+.ski-code pre { overflow-x: auto; font-size: 0.875rem; line-height: 1.65; color: var(--ski-ink); }
+.ski-code pre code { display: block; width: max-content; min-width: 100%; }
+.ski-code-line { display: block; min-height: 1.65em; }
+.ski-code-word { color: var(--ski-code-word, var(--ski-link)); }
+.ski-code-text { color: var(--ski-code-text, var(--ski-good)); }
+.ski-code-note { color: var(--ski-code-note, var(--ski-muted)); }
+.ski-code-here { background: var(--ski-code-here, color-mix(in srgb, var(--ski-accent) 14%, transparent)); font-weight: 600; }
+.ski-code .ski-copy { position: absolute; top: 0; right: 0; min-height: 2rem; padding: 0 0.5rem; background: var(--ski-code); }
+.ski-canvas .ski-code pre { font-size: 34px; }
+.ski-canvas .ski-code pre code { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* One line around something, that steps in at two corners to make room for words. */
+.ski-notch { position: relative; display: grid; width: 100%; }
+.ski-notch > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ski-notch-line { fill: var(--ski-code); stroke: var(--ski-ink); }
+.ski-notch-label { position: relative; justify-self: start; padding: 0.45em 1.4em 0.45em 0.2em; font-family: var(--ski-font-code); font-weight: 600; font-size: 0.9rem; line-height: 1.4; color: var(--ski-ink); max-width: 80%; }
+.ski-notch-note { position: relative; justify-self: end; padding: 0.45em 0.2em 0.45em 1.4em; font-size: 0.9rem; line-height: 1.4; color: var(--ski-muted); max-width: 80%; }
+.ski-notch-body { position: relative; min-width: 0; padding: 1rem 1.15rem; }
+.ski-notch-head { opacity: 0; }
+.ski-canvas .ski-notch-label { font-size: 32px; }
+.ski-canvas .ski-notch-note { font-size: 34px; }
+.ski-canvas .ski-notch-body { padding: 34px 44px; }
+@keyframes ski-notch-run { from { offset-distance: 0%; opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ski-beat-in .ski-notch-line { stroke-dasharray: 1; animation: ski-draw 0.9s cubic-bezier(0.4, 0, 0.3, 1); }
+  .ski-beat-in .ski-notch-head { animation: ski-notch-run 0.9s cubic-bezier(0.4, 0, 0.3, 1); }
+}
+
+/* -------------------------------------------------------------- Reader's board */
+
+.ski-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ski-line);
+  border-radius: 0.6rem;
+  background: var(--ski-board);
+  container-type: inline-size;
+}
+.ski-frame-page {
+  position: sticky;
+  top: var(--ski-top);
+  height: calc(100svh - var(--ski-top) - 12px);
+  min-height: 230px;
+  max-height: 860px;
+}
+.ski-board { flex: 1; min-height: 0; display: flex; }
+.ski-scroller { position: relative; flex: 1; min-width: 0; overflow-y: auto; padding: 1.5rem 1.15rem 1rem; }
+.ski-character > * { display: block; width: 100%; height: auto; }
+.ski-character > .ski-body > * { display: block; width: 100%; height: auto; }
+.ski-character-side { display: none; }
+.ski-character-bar { height: 64px; width: 64px; flex: none; }
+.ski-character-bar > *, .ski-character-bar > .ski-body > * { width: auto; height: 100%; }
+/* Drawings look to the left, into the slide. On the left they are turned round. */
+.ski-character[data-side=left] > .ski-body > * { transform: scaleX(-1); }
+
+/* What a character says. A theme can change the --ski-say-* variables, or the shape. */
+.ski {
+  --ski-say-board: var(--ski-raised);
+  --ski-say-ink: var(--ski-ink);
+  --ski-say-edge: var(--ski-accent);
+  --ski-say-font: var(--ski-font-body);
+}
+.ski-character > .ski-say { width: 100%; }
+.ski-bubble {
+  --tail: 0.75em;
+  position: relative; width: 100%; padding: 0.7em 0.9em; border: 0.09em solid var(--ski-say-edge); border-radius: 0.8em;
+  background: var(--ski-say-board); color: var(--ski-say-ink); font-family: var(--ski-say-font); font-size: 1.05rem; text-align: left;
+}
+.ski-bubble::after {
+  content: ""; position: absolute; width: var(--tail); height: var(--tail); background: inherit;
+  border: solid var(--ski-say-edge); border-width: 0 0.09em 0.09em 0; bottom: calc(var(--tail) / -2 - 0.045em); left: calc(50% - var(--tail) / 2); transform: rotate(45deg);
+}
+/* The words wrap at three lines and then shrink: see Bubble.tsx. */
+.ski-bubble > p { margin: 0; font-size: calc(1em * var(--ski-say-zoom, 1)); line-height: 1.3; max-height: 7.8em; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; }
+.ski-said { margin: 1rem 0; padding: 0.6rem 0.9rem; border-left: 3px solid var(--ski-accent); background: var(--ski-say-board); color: var(--ski-say-ink); }
+.ski-say-bar { padding: 0 0.7rem; }
+.ski-say-bar .ski-bubble { margin-bottom: 0.7rem; }
+.ski-say-bar .ski-bubble::after { left: 5.3rem; }
+
+/* Two share a slide: one on each side, and the bubble between them. */
+.ski-pair-spot { display: flex; align-items: flex-end; }
+.ski-pair-one { flex: none; }
+.ski-pair-middle { flex: 1; min-width: 0; align-self: center; }
+.ski-pair-spot .ski-bubble::after { left: calc(var(--tail) / -2 - 0.045em); top: calc(50% - var(--tail) / 2); bottom: auto; border-width: 0 0 0.09em 0.09em; }
+.ski-pair-spot .ski-bubble[data-from=right]::after { left: auto; right: calc(var(--tail) / -2 - 0.045em); border-width: 0.09em 0.09em 0 0; }
+.ski-frame-pair { flex: none; gap: 0.75rem; padding: 0.25rem 0.7rem 0; }
+.ski-frame-pair .ski-pair-one { width: 4rem; }
+
+/* The one who speaks nods along. The other keeps still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ski-speaking > .ski-body { transform-origin: 50% 100%; animation: ski-speak-a 0.5s ease-in-out 3; }
+  .ski-speaking > .ski-body[data-turn="1"] { animation-name: ski-speak-b; }
+  .ski-bubble { animation: ski-say 0.25s ease-out; }
+}
+.ski-listening > .ski-body * { animation: none !important; }
+@keyframes ski-speak-a { 30% { transform: translateY(-2.5%) rotate(-1.5deg); } 70% { transform: translateY(0.5%) rotate(1deg); } }
+@keyframes ski-speak-b { 30% { transform: translateY(-2.5%) rotate(-1.5deg); } 70% { transform: translateY(0.5%) rotate(1deg); } }
+@keyframes ski-say { from { opacity: 0; } }
+.ski-controls { flex: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-top: 1px solid var(--ski-line); }
+.ski-nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ski-edge);
+  color: var(--ski-ink);
+  background: var(--ski-raised);
+  cursor: pointer;
+}
+.ski-nav svg { width: 1.25rem; height: 1.25rem; }
+.ski-nav:hover:not(:disabled) { border-color: var(--ski-muted); }
+.ski-nav:disabled { opacity: 0.35; cursor: default; }
+.ski-nav-next:not(:disabled) { background: var(--ski-focus); border-color: var(--ski-focus); color: var(--ski-on-focus); }
+.ski-controls button:focus-visible,
+.ski-chart-plot:focus-visible { outline: 2px solid var(--ski-focus); outline-offset: 3px; }
+.ski-progress { flex: 1; min-width: 0; }
+.ski-progress-text { font-size: 0.75rem; color: var(--ski-muted); }
+.ski-progress-track { display: flex; gap: 4px; }
+.ski-progress-track button { flex: 1; min-width: 0; padding: 10px 0; cursor: pointer; }
+.ski-progress-track span { display: block; height: 5px; border-radius: 3px; background: var(--ski-track); overflow: hidden; }
+.ski-progress-track i { display: block; height: 100%; background: var(--ski-accent); transform-origin: left; }
+.ski-progress-track button:hover span { background: var(--ski-edge); }
+
+@container (min-width: 720px) {
+  .ski-scroller { padding: 2.4rem 1rem 1.5rem 2.8rem; }
+  .ski-scene-title { font-size: 3.4rem; }
+  .ski-board .ski-text { font-size: 1.4rem; }
+  .ski-character-side { display: flex; align-items: flex-end; flex: none; width: 270px; padding: 0 0.75rem 0 0; }
+  .ski-character-bar, .ski-say-bar { display: none; }
+  .ski-character-side:has(> .ski-say) { flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 1rem; }
+  .ski-character-side > .ski-say { padding-left: 0.25rem; }
+  .ski-board-left { flex-direction: row-reverse; }
+  .ski-board-left .ski-character-side { padding: 0 0 0 0.75rem; }
+  .ski-frame-pair { gap: 1.5rem; padding: 0.25rem 1rem 0; }
+  .ski-frame-pair .ski-pair-one { width: 170px; }
+  .ski-frame-pair .ski-bubble { font-size: 1.3rem; }
+}
+/* An upright phone is too narrow for a bubble between two, so it goes above them. */
+@media (min-height: 481px) {
+  @container (max-width: 719.98px) {
+    .ski-frame-pair { flex-wrap: wrap; justify-content: space-between; gap: 0.7rem; }
+    .ski-frame-pair .ski-pair-middle { order: -1; flex: 0 0 100%; }
+    .ski-frame-pair .ski-bubble::after { left: 1.6rem; top: auto; bottom: calc(var(--tail) / -2 - 0.045em); transform: rotate(-45deg); }
+    .ski-frame-pair .ski-bubble[data-from=right]::after { left: auto; right: 1.6rem; transform: rotate(135deg); }
+  }
+}
+.ski-frame .ski-text img { max-height: 46svh; width: auto; margin-block: 0.75rem; }
+
+/* Phones on their side have very little height to spare. */
+@media (max-height: 480px) {
+  .ski-controls { padding-block: 0.15rem; }
+  .ski-character-bar { height: 44px; width: 44px; }
+  .ski-character-side { width: 150px; }
+  .ski-frame-pair .ski-pair-one { width: 64px; }
+  .ski-say-bar .ski-bubble { margin-bottom: 0.45rem; }
+  .ski-frame-pair .ski-bubble, .ski-say-bar .ski-bubble, .ski-character-side .ski-bubble { padding: 0.35em 0.7em; font-size: 0.9rem; }
+  .ski-scroller { padding-block: 1rem 0.75rem; }
+  .ski-board .ski-scene-title { font-size: 1.9rem; }
+}
+
+/* --------------------------------------------------------------------- Charts */
+
+.ski-chart { max-width: 760px; }
+.ski-chart-plot { touch-action: pan-y; border-radius: 0.3rem; }
+.ski-chart-drawing { display: block; overflow: visible; }
+.ski-chart text { font-family: var(--ski-font-body); }
+.ski-chart figcaption { margin-bottom: 0.8rem; }
+.ski-chart-title { font-weight: 600; color: var(--ski-ink); font-size: 1rem; }
+.ski-chart-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; color: var(--ski-text); margin-top: 0.25rem; }
+.ski-chart-legend span { display: inline-flex; align-items: center; gap: 0.4em; }
+.ski-chart-legend i { width: 0.8em; height: 0.8em; border-radius: 0.2em; }
+.ski-chart-readout { min-height: 1.5rem; margin-top: 0.5rem; font-size: 0.85rem; color: var(--ski-ink); }
+.ski-chart-note { font-size: 0.85rem; color: var(--ski-muted); margin-top: 0.3rem; }
+.ski-chart-table { font-size: 0.8rem; color: var(--ski-muted); margin-top: 0.3rem; }
+.ski-chart-table summary { cursor: pointer; width: fit-content; }
+.ski-chart-table table { margin-top: 0.5rem; border-collapse: collapse; }
+.ski-chart-table th, .ski-chart-table td { border: 1px solid var(--ski-line); padding: 0.3rem 0.7rem; text-align: left; }
+.ski-chart-table td { font-variant-numeric: tabular-nums; color: var(--ski-ink); }
+
+.ski-number { width: fit-content; max-width: 100%; }
+.ski-number-value { font-family: var(--ski-font-title); font-weight: 700; color: var(--ski-ink); font-size: clamp(3.6rem, 22cqw, 8rem); line-height: 0.95; }
+.ski-number-unit { font-size: 0.45em; color: var(--ski-text); }
+.ski-number-line { width: 100%; height: 14px; }
+.ski-number-line:empty { height: 4px; margin-block: 0.9rem 5px; border-radius: 2px; background: var(--ski-accent); }
+.ski-number-line > svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ------------------------------------------------------------------- QR codes */
+
+.ski-qr { width: 12rem; max-width: 100%; }
+.ski-qr svg { width: 100%; height: auto; border-radius: 0.3rem; }
+.ski-qr figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--ski-text); overflow-wrap: anywhere; }
+
+/* --------------------------------------------------- The stage: 1920 x 1080 */
+
+
+.ski-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ski-backdrop); }
+.ski-canvas { position: absolute; left: 50%; top: 50%; display: flex; overflow: hidden; background: var(--ski-board); }
+.ski-canvas-content { flex: 1; min-width: 0; display: flex; align-items: center; padding: 84px 60px 84px 120px; }
+.ski-canvas-scene { width: 100%; }
+.ski-canvas-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ski-canvas-layer > svg { width: 100%; height: 100%; }
+.ski-canvas-character { flex: none; width: 480px; align-self: flex-end; padding-right: 40px; }
+.ski-canvas .ski-bubble { font-size: 40px; }
+.ski-canvas-character > .ski-say { max-width: 450px; margin: 0 auto 34px; }
+.ski-canvas-left { flex-direction: row-reverse; }
+.ski-canvas-left .ski-canvas-character { padding: 0 0 0 40px; }
+/* Two of them get the bottom of the slide, and the words everything above it. */
+.ski-canvas-two .ski-canvas-content { align-self: flex-start; height: 650px; padding: 70px 120px 0; }
+.ski-canvas-pair { position: absolute; inset: auto 0 0; height: 410px; gap: 50px; padding: 0 60px; }
+.ski-canvas-pair .ski-pair-one { width: 400px; }
+.ski-canvas-pair .ski-bubble { font-size: 46px; }
+.ski-canvas .ski-scene-title { font-size: 116px; margin-bottom: 0.4em; }
+.ski-canvas .ski-beat + .ski-beat,
+.ski-canvas .ski-beat > * + * { margin-top: 40px; }
+.ski-canvas .ski-text { font-size: 42px; line-height: 1.45; }
+.ski-canvas .ski-text p,
+.ski-canvas .ski-text li { line-height: 1.45; }
+.ski-canvas .ski-text h1 { font-size: 72px; }
+.ski-canvas .ski-text h2 { font-size: 60px; }
+.ski-canvas .ski-text h3 { font-size: 50px; }
+.ski-canvas .ski-text pre { padding: 32px 36px; border-radius: 14px; }
+.ski-canvas .ski-text pre > div { display: none; }
+.ski-canvas .ski-text pre code { font-size: 32px; line-height: 1.5; white-space: pre-wrap; }
+.ski-canvas .ski-text blockquote { border-left-width: 8px; }
+.ski-canvas .ski-text img { max-height: 620px; width: auto; margin: 0; border-radius: 14px; }
+.ski-canvas .ski-chart { max-width: none; }
+.ski-canvas .ski-chart-title { font-size: 38px; }
+.ski-canvas .ski-chart-legend,
+.ski-canvas .ski-chart-note { font-size: 30px; }
+.ski-canvas .ski-number-value { font-size: 330px; }
+.ski-canvas .ski-number-line { height: 30px; }
+.ski-canvas .ski-number-line:empty { height: 10px; margin-block: 44px 10px; border-radius: 5px; }
+.ski-canvas .ski-qr { width: 520px; }
+.ski-canvas .ski-qr svg { border-radius: 14px; }
+.ski-canvas .ski-qr figcaption { margin-top: 20px; font-size: 38px; width: max-content; max-width: 1500px; }
+.ski-canvas .ski-missing { font-size: 32px; padding: 32px; }
+
+/* ------------------------------------------------------ The audience's window */
+
+.ski-window { position: fixed; inset: 0; background: var(--ski-backdrop); }
+.ski-hint {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  width: max-content;
+  max-width: 95vw;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ski-line);
+  border-radius: 0.5rem;
+  background: var(--ski-raised);
+  color: var(--ski-text);
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+}
+.ski-hint button { text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* ----------------------------------------------------- The presenter's window */
+
+.ski-presenter { min-height: 100vh; display: flex; flex-direction: column; background: var(--ski-backdrop); color: var(--ski-text); }
+/* Named one by one, so none of this reaches into the scenes previewed here. */
+.ski-presenter-script > h2, .ski-presenter-previews > div > h2, .ski-presenter-title p { color: var(--ski-muted); font-size: 0.875rem; line-height: calc(1.25 / 0.875); }
+.ski-presenter-title .ski-warning { color: var(--ski-warning); }
+.ski-presenter-previews > div > p { color: var(--ski-muted); }
+.ski-presenter-clock button, .ski-presenter-moves button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--ski-edge);
+  border-radius: 0.375rem;
+  background: var(--ski-raised);
+  color: var(--ski-ink);
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  cursor: pointer;
+}
+.ski-presenter-clock button:hover, .ski-presenter-moves button:hover { border-color: var(--ski-muted); }
+.ski-presenter-moves button:disabled { opacity: 0.4; cursor: default; }
+.ski-presenter-clock svg, .ski-presenter-moves svg { width: 1rem; height: 1rem; }
+.ski-presenter-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--ski-line); }
+.ski-presenter-title { min-width: 0; }
+.ski-presenter-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ski-ink); }
+.ski-presenter-clock { display: flex; align-items: center; gap: 0.5rem; }
+.ski-presenter-clock > span { margin-right: 0.5rem; font-size: 2.25rem; line-height: calc(2.5 / 2.25); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ski-ink); }
+.ski-presenter-body { flex: 1; min-height: 0; display: grid; gap: 1.25rem; padding: 1.25rem; }
+.ski-presenter-script { min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--ski-line); border-radius: 0.5rem; background: var(--ski-board); }
+.ski-presenter-script > h2 { padding: 1rem 1.25rem 0; }
+.ski-presenter-words { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.25rem; font-size: 1.5rem; line-height: 1.625; white-space: pre-wrap; color: var(--ski-ink); }
+.ski-note-picture { display: block; width: auto; max-width: 100%; max-height: 45vh; margin: 0.35em 0; border-radius: 0.375rem; }
+.ski-presenter-moves { display: flex; gap: 0.5rem; padding: 1rem; border-top: 1px solid var(--ski-line); }
+.ski-presenter-moves .ski-presenter-next { flex: 1; justify-content: center; }
+.ski-presenter-previews { min-height: 0; overflow-y: auto; }
+.ski-presenter-previews > * + * { margin-top: 1rem; }
+.ski-presenter-previews > div > h2 { margin-bottom: 0.375rem; }
+.ski-presenter-previews > div > div { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ski-line); border-radius: 0.375rem; }
+.ski-presenter-previews > div > .ski-presenter-now { border-color: var(--ski-edge); }
+@media (min-width: 64rem) {
+  .ski-presenter { height: 100vh; }
+  .ski-presenter-body { grid-template-columns: 1.5fr 1fr; }
+}

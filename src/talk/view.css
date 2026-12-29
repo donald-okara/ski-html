@@ -1,0 +1,30 @@
+/* A talk for someone reading it alone. Goes after talk.css. */
+.ski-view { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--ski-backdrop); color: var(--ski-text); }
+.ski-view > header { display: flex; align-items: center; gap: 0.25rem 1.25rem; padding: 0.25rem 1rem; }
+.ski-view > header a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; color: var(--ski-link); white-space: nowrap; }
+.ski-view h1 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 650; color: var(--ski-ink); }
+.ski-view svg:where([viewBox="0 0 24 24"]) { width: 1.15em; height: 1.15em; flex: none; }
+.ski-view-slide { min-height: 0; padding-inline: 0.5rem; touch-action: pan-y pinch-zoom; user-select: none; }
+.ski-view > nav { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom)); }
+.ski-view > nav p { min-width: 5.5rem; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.ski-view > nav button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.8rem; border: 1px solid var(--ski-edge); border-radius: 0.5rem; background: var(--ski-board); color: var(--ski-ink); cursor: pointer; }
+.ski-view > nav button:disabled { opacity: 0.4; cursor: default; }
+.ski-view > nav .ski-view-next { padding-inline: 1.25rem; border-color: transparent; background: var(--ski-focus); color: var(--ski-on-focus); font-weight: 650; }
+.ski-view :focus-visible { outline: 3px solid var(--ski-focus); outline-offset: 2px; }
+
+.ski-view[data-full] { display: block; position: relative; }
+.ski-view[data-full] > header { display: none; }
+.ski-view[data-full] > .ski-view-slide { height: 100%; padding: 0; }
+.ski-view[data-full] > nav { position: absolute; inset: auto 0 1rem; margin-inline: auto; width: max-content; max-width: 100%; padding: 0.4rem; border-radius: 0.75rem; background: var(--ski-board); transition: opacity 0.2s; }
+.ski-view[data-full] > nav[data-asleep] { opacity: 0; pointer-events: none; }
+
+/* A phone held upright has room to spare under the slide. */
+@media (max-width: 40rem) {
+  .ski-view > header { flex-direction: column; align-items: flex-start; }
+  .ski-view h1 { max-width: 100%; }
+  .ski-view-slide { padding-inline: 0; }
+  .ski-view > nav { gap: 0.35rem; }
+  .ski-view > nav p { min-width: 4rem; }
+  .ski-view > nav button { padding-inline: 0.6rem; }
+  .ski-view > nav .ski-view-next { padding-inline: 1rem; }
+}

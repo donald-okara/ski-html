@@ -1,0 +1,233 @@
+/*
+ * The two windows of a live talk. Goes after ski.css. Only the talk page loads
+ * it, so nothing here can change the reader or the recording page.
+ */
+:root {
+  --ski-soon: #9a6700;     /* the clock in the last third */
+  --ski-over: #c0261b;     /* the clock past the end */
+  --ski-pressed: #d9e4fb;  /* a control that is on */
+}
+.ski-dark {
+  color-scheme: dark;
+  --ski-accent: #8ab4f8;
+  --ski-focus: #8ab4f8;
+  --ski-on-focus: #10131a;
+  --ski-board: #171a20;
+  --ski-backdrop: #0b0c0f;
+  --ski-raised: #22252d;
+  --ski-code: #0f1116;
+  --ski-ink: #f4f5f7;
+  --ski-text: #d9dce3;
+  --ski-muted: #a3a9b8;
+  --ski-line: #343944;
+  --ski-edge: #6b7285;
+  --ski-track: #343944;
+  --ski-link: #8ab4f8;
+  --ski-good: #7fd095;
+  --ski-warning: #ffc46b;
+  --ski-soon: #ffc46b;
+  --ski-over: #ff8f85;
+  --ski-pressed: #2b3a55;
+}
+html, body, #ski { height: 100%; margin: 0; background: var(--ski-backdrop); }
+.ski-peek .ski-beat:not(.ski-beat-in) { visibility: visible !important; opacity: 0.28; }
+
+.ski-talk button, .ski-talk-slides button { cursor: pointer; }
+.ski-talk button:disabled, .ski-talk-slides button:disabled { opacity: 0.4; cursor: default; }
+.ski-talk :focus-visible, .ski-talk-slides :focus-visible { outline: 3px solid var(--ski-focus); outline-offset: 2px; }
+
+/* ------------------------------------------------------ The audience's window */
+
+.ski-talk-slides { position: fixed; inset: 0; overflow: hidden; background: var(--ski-backdrop); touch-action: none; user-select: none; }
+.ski-talk-blank { position: absolute; inset: 0; background: #000; }
+.ski-talk-cover { position: absolute; inset: 0; padding: 3vmin; background: rgb(0 0 0 / 0.55); }
+.ski-talk-bar {
+  position: absolute; inset: auto 0 1.25rem; margin-inline: auto; width: max-content; max-width: calc(100vw - 1rem);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.4rem;
+  border: 1px solid var(--ski-line); border-radius: 0.75rem; background: var(--ski-board); font-size: 0.95rem;
+}
+.ski-talk-bar > span { padding-inline: 0.75rem; color: var(--ski-muted); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------- Controls */
+
+.ski-talk-bar button, .ski-talk-other, .ski-talk-tools button, .ski-talk-clock button, .ski-talk-side > header button, .ski-talk-open button, .ski-talk-moves button, .ski-whiteboard header button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 0.8rem;
+  border: 1px solid transparent; border-radius: 0.5rem; color: var(--ski-ink); white-space: nowrap;
+}
+/* The look of the audience's window, away from the button for this one. */
+.ski-talk .ski-talk-other { border-color: var(--ski-edge); }
+.ski-talk-bar button:hover, .ski-talk-tools button:hover, .ski-talk-clock button:hover, .ski-talk-side > header button:hover { background: var(--ski-raised); }
+.ski-talk button[aria-pressed="true"] { background: var(--ski-pressed); }
+.ski-talk svg:not([viewBox="0 0 24 24"]) { flex: none; }
+.ski-talk :is(.ski-talk-tools, .ski-talk-clock, .ski-talk-open, .ski-talk-moves) svg, .ski-talk-bar svg, .ski-talk-other svg, .ski-whiteboard header svg { width: 1.15em; height: 1.15em; flex: none; }
+.ski-talk kbd { font: 600 0.75rem/1 var(--ski-font-body); padding: 0.25em 0.45em; border: 1px solid var(--ski-line); border-radius: 0.3em; color: var(--ski-muted); background: var(--ski-board); white-space: nowrap; }
+
+/* ----------------------------------------------------- The presenter's window */
+
+.ski-talk { min-height: 100%; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--ski-backdrop); font-size: 0.9375rem; }
+.ski-talk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; }
+.ski-talk-title { flex: 1 1 12rem; min-width: 0; }
+.ski-talk-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: 1.05rem; color: var(--ski-ink); }
+.ski-talk-title p { color: var(--ski-warning); }
+.ski-talk-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.ski-talk .ski-talk-time { padding-inline: 0.5rem; font-size: 3rem; line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ski-talk-clock > p { min-width: 7.5rem; margin-right: 0.5rem; line-height: 1.3; color: var(--ski-muted); font-variant-numeric: tabular-nums; }
+.ski-talk-clock > p > * { display: block; min-height: 1.3em; }
+.ski-talk-clock > p > b { font-weight: 650; color: var(--ski-good); }
+.ski-talk-clock > p > b[data-behind="true"] { color: var(--ski-over); }
+.ski-talk-clock[data-mood="soon"] .ski-talk-time { color: var(--ski-soon); }
+.ski-talk-clock[data-mood="over"] .ski-talk-time { color: var(--ski-over); }
+
+.ski-talk-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; padding: 1rem; border: 2px solid var(--ski-focus); border-radius: 0.75rem; background: var(--ski-board); font-size: 1.1rem; color: var(--ski-ink); }
+.ski-talk-open button { min-height: 3.25rem; padding-inline: 1.5rem; background: var(--ski-focus); color: var(--ski-on-focus); font-weight: 650; }
+.ski-talk-note { color: var(--ski-warning); }
+
+.ski-talk-main { flex: 1; min-height: 0; display: grid; gap: 1rem; }
+.ski-talk-stage { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; touch-action: none; }
+.ski-talk-slide { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+.ski-talk-slide > .ski-stage { border-radius: 0.5rem; }
+.ski-talk-stage > .ski-whiteboard { width: 100%; height: 100%; }
+
+.ski-talk-side { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-radius: 0.75rem; background: var(--ski-board); overflow: hidden; }
+.ski-talk-side > header { display: flex; align-items: center; padding: 0.4rem 0.5rem 0.4rem 1.25rem; min-height: 3.5rem; }
+.ski-talk-side > header h2 { flex: 1; font-weight: 650; color: var(--ski-ink); }
+.ski-talk-words { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1.25rem 1.25rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ski-ink); }
+.ski-talk-contents { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.5rem 0.75rem !important; list-style: none; }
+.ski-talk-contents button { display: flex; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.75rem; border-radius: 0.5rem; text-align: left; font-size: 1.05rem; color: var(--ski-ink); }
+.ski-talk-contents button:hover { background: var(--ski-raised); }
+.ski-talk-contents button[aria-current] { background: var(--ski-pressed); font-weight: 650; }
+.ski-talk-contents i { flex: none; width: 1.75rem; text-align: right; font-style: normal; color: var(--ski-muted); }
+.ski-talk-contents span { flex: 1; min-width: 0; }
+.ski-talk-contents small { color: var(--ski-muted); font-size: 0.875rem; }
+.ski-talk-contents :is(i, small) { font-variant-numeric: tabular-nums; }
+.ski-talk-guide { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1.25rem 1.25rem; }
+.ski-talk-guide h3 { margin: 0.75rem 0 0.35rem; font-weight: 650; color: var(--ski-muted); }
+.ski-talk-guide dl > div { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.35rem 0; }
+.ski-talk-guide dt { flex: none; width: 42%; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.ski-talk-guide dd { color: var(--ski-ink); }
+.ski-talk-guide small { color: var(--ski-muted); }
+
+.ski-talk-foot { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 1rem; }
+.ski-talk-with-previews .ski-talk-foot { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 15rem); }
+.ski-talk-preview button { display: block; width: 100%; border-radius: 0.5rem; text-align: left; }
+.ski-talk-preview button > div { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ski-edge); border-radius: 0.5rem; pointer-events: none; }
+.ski-talk-preview button:hover > div { border-color: var(--ski-focus); }
+.ski-talk-preview button > span { display: block; margin-top: 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ski-text); }
+.ski-talk-preview > p { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px dashed var(--ski-line); border-radius: 0.5rem; color: var(--ski-muted); }
+.ski-talk-moves { text-align: center; }
+.ski-talk-moves > p { margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+.ski-talk-moves b { color: var(--ski-ink); }
+.ski-talk-moves > div { display: flex; justify-content: center; gap: 0.5rem; }
+.ski-talk-moves button { min-height: 3.5rem; padding-inline: 1.5rem; border-color: var(--ski-edge); background: var(--ski-board); font-size: 1.1rem; }
+.ski-talk-moves .ski-talk-next { flex: 0 1 18rem; border-color: transparent; background: var(--ski-focus); color: var(--ski-on-focus); font-weight: 650; }
+
+.ski-talk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; }
+.ski-talk-tools button { padding-inline: 0.6rem; }
+.ski-talk-tools > div { display: inline-flex; align-items: center; }
+.ski-talk-tools details { position: relative; padding-inline: 0.6rem; color: var(--ski-warning); }
+.ski-talk-tools summary { cursor: pointer; }
+.ski-talk-tools details ul { position: absolute; right: 0; bottom: 2rem; z-index: 5; width: min(32rem, 90vw); max-height: 50vh; overflow: auto; padding: 0.75rem 1rem; list-style: none; border: 1px solid var(--ski-edge); border-radius: 0.5rem; background: var(--ski-board); }
+
+/* One row, on a laptop too. */
+@media (min-width: 60rem) and (max-width: 93.7rem) {
+  .ski-talk-tools { justify-content: space-between; gap: 0.1rem; font-size: 0.875rem; }
+  .ski-talk-tools button { gap: 0.3rem; padding-inline: 0.4rem; }
+  .ski-talk-tools kbd { padding: 0.2em 0.35em; }
+}
+@media (min-width: 60rem) {
+  .ski-talk { height: 100%; }
+  .ski-talk-with-side { grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr); }
+}
+/* A phone or a narrow window: the slide, then the buttons a thumb needs, then the rest. */
+@media (max-width: 59.99rem) {
+  .ski-talk-stage { container-type: inline-size; }
+  .ski-talk-slide { width: 100%; }
+  .ski-talk-stage > .ski-whiteboard { height: auto; }
+  .ski-talk-stage .ski-whiteboard-room { flex: none; aspect-ratio: 16 / 9; }
+  .ski-talk-side { max-height: 60vh; }
+}
+@media (max-width: 40rem) {
+  /* Flashcards lie at an angle, and fly off when they are swiped. */
+  .ski-talk { padding: 0.5rem; overflow-x: clip; }
+  .ski-talk .ski-talk-time { font-size: 2.25rem; }
+  .ski-talk-with-previews .ski-talk-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .ski-talk-with-previews .ski-talk-moves { grid-column: 1 / -1; grid-row: 1; }
+  .ski-talk-tools kbd { display: none; }
+  .ski-talk-clock > p { min-width: 6rem; margin-right: 0; }
+  .ski-talk-clock button { padding-inline: 0.5rem; }
+}
+
+/* ----------------------------------------------------------------- Flashcards */
+
+.ski-cards { position: absolute; right: 2%; bottom: 3%; width: 50%; height: 50%; }
+.ski-card {
+  --line: rgb(40 70 130 / 0.16);
+  position: absolute; inset: 0; container-type: size; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 8cqh 4% 0 13%; border-radius: 0.4rem; color: #1f2430; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  background: linear-gradient(90deg, transparent 10%, #d96b6b 10%, #d96b6b calc(10% + 1.5px), transparent calc(10% + 1.5px)), repeating-linear-gradient(transparent 0 1.6em, var(--line) 1.6em calc(1.6em + 1px)), var(--card);
+  font-size: clamp(0.8rem, 1.35vw, 1.5rem); line-height: 1.6; touch-action: none; user-select: none; cursor: grab;
+}
+.ski-card-0 { --card: #fdfdfa; }
+.ski-card-1 { --card: #fff3b8; }
+.ski-card-2 { --card: #fbd9e2; }
+.ski-card-3 { --card: #d5e8fa; }
+.ski-card-4 { --card: #d8f0d9; }
+.ski-card-5 { --card: #f3e0c0; }
+.ski-card > p { flex: 1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+.ski-card .ski-note-picture { max-height: 42cqh; }
+.ski-card footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.85rem; color: #4a5160; }
+.ski-card button { min-height: 2.5rem; padding-inline: 0.5rem; text-decoration: underline; text-underline-offset: 3px; color: #1f2430; }
+@media (prefers-reduced-motion: no-preference) {
+  .ski-card-free { transition: transform 0.22s ease-out, opacity 0.22s ease-out; }
+}
+@media (max-width: 40rem) {
+  .ski-cards { width: 76%; height: 72%; }
+  .ski-card footer span:nth-child(2) { display: none; }
+}
+
+/* ------------------------------------------------------------- The whiteboard */
+
+.ski-whiteboard {
+  --paper: #fff; --paper-ink: #16181d; --paper-quiet: #6b7080;
+  --pen-0: #16181d; --pen-1: #cf2e24; --pen-2: #1a5fd0; --pen-3: #1a7f43;
+  height: 100%; display: flex; flex-direction: column; border-radius: 0.75rem; background: var(--ski-board); color: var(--ski-ink); font-size: 0.9375rem; overflow: hidden; user-select: none;
+}
+.ski-whiteboard-dark { --paper: #1b1e25; --paper-ink: #f4f5f7; --paper-quiet: #a3a9b8; --pen-0: #f4f5f7; --pen-1: #ff8f85; --pen-2: #8ab4f8; --pen-3: #7fd095; }
+.ski-whiteboard > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; padding: 0.35rem 0.5rem 0.35rem 1rem; }
+.ski-whiteboard h2 { font-weight: 650; }
+.ski-whiteboard header > div { display: flex; }
+.ski-whiteboard header > div:last-child { margin-left: auto; }
+.ski-whiteboard label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+.ski-whiteboard input[type="range"] { width: 7rem; accent-color: var(--ski-focus); }
+.ski-whiteboard header button[aria-pressed="true"] { background: var(--ski-pressed); }
+.ski-whiteboard header .ski-pen { min-width: 2.75rem; padding: 0; }
+.ski-pen-0 { --pen: var(--pen-0); }
+.ski-pen-1 { --pen: var(--pen-1); }
+.ski-pen-2 { --pen: var(--pen-2); }
+.ski-pen-3 { --pen: var(--pen-3); }
+.ski-pen i { width: 1.35rem; height: 1.35rem; border: 2px solid var(--ski-ink); border-radius: 50%; background: var(--pen); }
+.ski-whiteboard > p { padding: 0.35rem 1rem 0.5rem; color: var(--ski-muted); }
+.ski-whiteboard-room { position: relative; flex: 1; min-height: 0; margin-inline: 0.5rem; }
+.ski-paper { position: absolute; left: 50%; top: 50%; overflow: hidden; border-radius: 12px; background: var(--paper); color: var(--paper-ink); box-shadow: 0 0 0 2px var(--ski-line); }
+.ski-paper-draw { touch-action: none; cursor: crosshair; }
+.ski-paper svg { position: absolute; inset: 0; pointer-events: none; }
+.ski-paper svg path { fill: none; stroke: var(--pen); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+/* The same text twice: styled below, and the one being typed above it, see-through. */
+.ski-paper-text, .ski-paper textarea {
+  position: absolute; inset: 0; margin: 0; padding: 40px 48px 40px 110px; border: 0; background: none; resize: none; overflow: hidden;
+  font: 400 calc(40px * var(--size)) / 1.45 var(--ski-font-code); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2;
+}
+.ski-paper-text { counter-reset: line; pointer-events: none; }
+.ski-paper-text > div { position: relative; counter-increment: line; }
+.ski-paper-text > div::before { content: counter(line); position: absolute; right: calc(100% + 28px); color: var(--paper-quiet); font-size: 0.6em; line-height: 2.4; }
+.ski-paper-text b { font-weight: 700; }
+.ski-paper-text u { color: var(--pen-2); }
+.ski-paper textarea { width: 100%; height: 100%; color: transparent; caret-color: var(--paper-ink); outline: none; }
+.ski-paper textarea::placeholder { color: var(--paper-quiet); opacity: 1; }
+.ski-paper-draw textarea { pointer-events: none; }
+/* A phone on its side has no height to spare. */
+@media (max-height: 30rem) {
+  .ski-talk-cover { padding: 0; }
+  .ski-talk-cover .ski-whiteboard { border-radius: 0; }
+  .ski-talk-cover .ski-whiteboard > p, .ski-talk-cover .ski-whiteboard label > span { display: none; }
+}

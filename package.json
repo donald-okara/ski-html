@@ -1,0 +1,94 @@
+{
+  "name": "ski-html",
+  "version": "0.1.0",
+  "description": "Slides, talks and interactive articles from one text file.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "author": "Donald Isoe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/donald-okara/ski-html.git"
+  },
+  "keywords": [
+    "slides",
+    "presentation",
+    "talk",
+    "markdown",
+    "presenter",
+    "react"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./format": {
+      "types": "./dist/src/format/index.d.ts",
+      "default": "./dist/src/format/index.js"
+    },
+    "./ski.css": "./dist/src/ski.css",
+    "./page": {
+      "types": "./dist/cli/page.d.mts",
+      "default": "./dist/cli/page.mjs"
+    },
+    "./zip": {
+      "types": "./dist/cli/zip.d.mts",
+      "default": "./dist/cli/zip.mjs"
+    },
+    "./bundle": {
+      "types": "./dist/cli/bundle.d.mts",
+      "default": "./dist/cli/bundle.mjs"
+    },
+    "./alpenglow": {
+      "types": "./dist/themes/alpenglow/index.d.ts",
+      "default": "./dist/themes/alpenglow/index.js"
+    },
+    "./alpenglow/cues": {
+      "types": "./dist/themes/alpenglow/cues.d.ts",
+      "default": "./dist/themes/alpenglow/cues.js"
+    },
+    "./alpenglow/theme.css": "./dist/themes/alpenglow/theme.css",
+    "./alpenglow/talk.css": "./dist/themes/alpenglow/talk.css",
+    "./sunguch": {
+      "types": "./dist/themes/alpenglow/sunguch/index.d.ts",
+      "default": "./dist/themes/alpenglow/sunguch/index.js"
+    },
+    "./sunguch/character.css": "./dist/themes/alpenglow/sunguch/character.css"
+  },
+  "bin": {
+    "ski": "dist/cli/ski.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css",
+    "**/start.js"
+  ],
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test \"{src,cli,themes}/**/*.test.{ts,tsx}\"",
+    "pretest": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs",
+    "try": "node scripts/try-package.mjs",
+    "prepack": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0",
+    "lucide-react": "^0.546.0",
+    "marked": "^18.0.14",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}
