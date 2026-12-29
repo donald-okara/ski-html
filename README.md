@@ -2,6 +2,10 @@
 
 **Write a talk as a text file. Get slides, a window with your notes, and a copy that works with no internet.**
 
+<a href="https://www.buymeacoffee.com/donaldokara">
+  <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="40">
+</a>
+
 ![Two pieces of text on the left, and the slide each one makes on the right: a title with a mountain and a waving hare, and a bar chart with one bar glowing](images/text-to-slides.png)
 
 The hare is Sunguch. It stands only on the [slides you choose](#sunguch).
@@ -120,14 +124,6 @@ Sunguch is free to reuse. Take the hare to your own slides, site or stickers, un
 Ski is also a set of React components, so the same text can be an article on your website that readers click through. Demos can be your own components, or apps made with Compose. [The reference](REFERENCE.md) has all of it.
 
 Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Support
-
-Ski is free. If it helps you, you can buy me a coffee.
-
-<a href="https://www.buymeacoffee.com/donaldokara">
-  <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="40">
-</a>
 
 ## Licence
 
