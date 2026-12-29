@@ -197,7 +197,9 @@ note: Counted in March
 
 ## Code
 
-Press **+ Add**, then **Code**. Paste the code in the box, and write its language, like `kotlin` or `js`, in **Language**.
+Press **+ Add**, then **Code**. Paste the code in the box, and write its language, like `kotlin` or `js`, in **Language**. You can also choose it under **Or choose**.
+
+The language decides the colours: key words, text in quotes, comments, types, functions and numbers. A language that isn't in the list works too, and its code stays in one colour.
 
 Keep it short. Ten lines is a lot for the back row.
 
@@ -206,6 +208,12 @@ Keep it short. Ten lines is a lot for the back row.
 const hello = (name) => `Hello, ${name}`;
 ```
 ````
+
+### Languages with colours
+
+Write the short name after the three marks. Each block has its own language, so one talk can show several.
+
+<!-- list: languages -->
 
 ## Demos
 
@@ -258,6 +266,8 @@ If there is more than one, choose under **Theme**, on the right. It changes ever
 When you switch the theme, the character stays the same. Who it is, and on which slides, is on the page about [mascots](#mascots). Poses and other choices that belong to a character follow it into any theme.
 
 A choice that only another theme or character has stays in the file. It works again when you switch back.
+
+You can make a theme of your own, and changing the colours needs no code. The guide starts [here](THEMES.md#before-you-start).
 
 ### What this theme adds
 
@@ -514,18 +524,43 @@ Type these in a terminal.
 | `ski edit my-talk` | Opens this editor |
 | `ski present my-talk` | Opens the two windows, without the editor |
 | `ski pack my-talk` | Makes an offline copy, with your notes in it |
+| `ski check my-talk` | Says what is wrong in the text, on which line, and what is still marked `[TODO: …]` |
+| `ski pictures my-talk` | Saves a picture of every step. It shows the slides only, never your notes. It needs Chrome, Edge, Brave or Chromium |
+| `ski new-theme my-look` | Makes a folder with [a theme](THEMES.md#before-you-start) to change |
+| `ski check-theme my-look` | Says what is wrong in a theme, and what is hard to read |
+| `ski skills` | Lists the [skills](#help-from-an-ai-assistant) for AI assistants |
+| `ski manual charts` | Shows a page of this manual. Any other word searches in it |
 | `ski --help` | Lists all of this |
 
 | Add this | What it does |
 | --- | --- |
 | `--port 5000` | Uses another port, when the usual one is taken |
 | `--no-open` | Doesn't open a browser |
-| `--out folder` | Where `ski pack` puts the copy |
+| `--out folder` | Where `ski pack` and `ski pictures` put what they make |
+| `--dark` | For `ski pictures`: the dark slides |
+| `--slide 3` | For `ski pictures`: only that slide |
+| `--for name` | For `ski new-theme`: the talk that should use the theme. For `ski skills add`: the assistant you use |
+| `--add` | For `ski new-theme`: every talk in this project can choose the theme |
 | `--theme name` | Uses another theme |
 | `--demos file` | Uses your own demos |
 | `--artifacts folder` | Where exported demos are |
 
 Everything runs on your computer. Nobody else can open your talk, and no account is needed.
+
+## Help from an AI assistant
+
+Do you use an assistant that can read your files, such as Claude Code or Codex? Ski has skills for it. A skill is a page of instructions for one job, such as writing a talk or making a theme.
+
+`ski skills` lists them. In the folder with your talks, add the ones you want:
+
+- `ski skills add ski-write-talk --for claude` copies one.
+- `ski skills add all --for codex` copies all of them.
+
+Then start your assistant in that folder and ask in your own words: "Help me write a ten minute talk about bread."
+
+- **Your words stay yours.** The skills tell the assistant to keep your voice, to make up no facts, and to mark what is missing with `[TODO: …]`. Assistants make mistakes, so read what it wrote.
+- **Your talk goes to the company behind your assistant,** with its notes, when it reads the files. Ski itself sends nothing.
+- **A skill is only text.** You can open it, change it or delete it. Ski never replaces one you changed.
 
 ## What the words mean
 
@@ -559,6 +594,8 @@ Everything runs on your computer. Nobody else can open your talk, and no account
 
 **Scene.** What the text file calls a slide.
 
+**Skill.** Instructions for an AI assistant, for one job. They are in a file that you can read.
+
 **Slide.** One screen of a talk. The text file calls it a `scene`.
 
 **Stage.** The space a slide is drawn on. It is 1920 by 1080, made smaller or bigger to fit the screen, so a slide looks the same everywhere.
@@ -567,7 +604,7 @@ Everything runs on your computer. Nobody else can open your talk, and no account
 
 **Still.** One picture of a demo.
 
-**Theme.** How the slides look. Change it under **Look**.
+**Theme.** How the slides look. Change it under **Theme**.
 
 ## When something goes wrong
 

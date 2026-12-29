@@ -2,7 +2,7 @@ import { SkiProvider } from '../context';
 import type { ComposePiece } from '../compose/ComposeDemo';
 import type { ParsedDeck } from '../format';
 import { plain, wearTheme } from '../theme';
-import { draw, peopleIn, withPieces, type TalkPage } from './page';
+import { draw, peopleIn, takeLanguages, withPieces, type TalkPage } from './page';
 import { firstLook, TalkView, type BackLink } from './TalkView';
 import { wearScheme } from './useScheme';
 
@@ -18,6 +18,7 @@ export interface ViewData {
 
 /** Starts a page for people who only watch. */
 export const startView = ({ theme = plain, demos, cast, characters }: TalkPage) => {
+  takeLanguages();
   const data = JSON.parse(document.getElementById('ski-talk')?.textContent || 'null') as ViewData | null;
   wearTheme(theme);
   if (!data) return;

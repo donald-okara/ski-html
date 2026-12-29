@@ -2,15 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseDeck } from '../../format';
+import { LANGUAGES } from '../../format/code/languages.mjs';
 import { commandsWith } from '../../format/lineRules';
 import { SHORTCUTS } from '../../talk/keys';
 import { cues as sunguch } from '../../../themes/alpenglow/cues';
+import { manualText } from '../../../cli/bundle.mjs';
 import { ADDS } from '../choices';
 import { EDITOR_KEYS } from '../keys';
 import { COMMANDS, EMPTY, listFor } from './lists';
 import { placeForExample, readManual, search, type Page } from './read';
 
-const source = readFileSync(new URL('../../../MANUAL.md', import.meta.url), 'utf8');
+// As the editor and `ski manual` get it, with the guide to themes in it.
+const source = manualText();
 const parts = readManual(source);
 const pages = parts.flatMap((part) => part.pages);
 const cues = { hat: { start: 'red', lasts: 'deck' as const, label: 'Hat', options: [{ value: 'red', label: 'Red' }], read: (written: string) => ({ value: written }) } };
@@ -21,7 +24,7 @@ const page = (id: string) => pages.find((one) => one.id === id)!;
 const examples = pages.flatMap((one) => one.sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'example' ? [b.text] : []))));
 
 test('has its parts, and every page has a name of its own and something to read', () => {
-  assert.deepEqual(parts.map((part) => part.title), ['Start here', 'Make a talk', 'Give the talk', 'Look things up']);
+  assert.deepEqual(parts.map((part) => part.title), ['Start here', 'Make a talk', 'Give the talk', 'Look things up', 'Make a theme']);
   assert.equal(new Set(pages.map((one) => one.id)).size, pages.length);
   for (const one of pages) assert.ok(wordsOf(one).trim().length > 80, one.title);
 });
@@ -39,6 +42,7 @@ test('no command, key, chart or thing to add is missing', () => {
   assert.deepEqual(Object.keys(COMMANDS).sort(), commandsWith().sort());
   const text = wordsOf(page('the-text-file'));
   for (const { write } of Object.values(COMMANDS)) assert.ok(text.includes(write), write);
+  for (const { name } of LANGUAGES) assert.ok(wordsOf(page('code')).includes(name), name);
   const keys = wordsOf(page('shortcuts'));
   for (const { does } of [...SHORTCUTS, ...EDITOR_KEYS]) assert.ok(keys.includes(does), does);
   for (const type of ['bar', 'line', 'number']) assert.ok(examples.some((one) => one.includes(`type: ${type}`)), type);
@@ -49,10 +53,10 @@ test('no command, key, chart or thing to add is missing', () => {
 test('every command to type and everything that goes with it is explained', () => {
   const help = readFileSync(new URL('../../../cli/ski.mjs', import.meta.url), 'utf8').match(/const HELP = `([\s\S]*?)`;/)![1];
   const text = wordsOf(page('commands'));
-  const commands = [...help.matchAll(/^ski (\w+)/gm)].map(([, name]) => name);
+  const commands = [...help.matchAll(/^ski ([\w-]+)/gm)].map(([, name]) => name);
   const flags = [...help.matchAll(/^ {2}(--[\w-]+)/gm)].map(([, name]) => name);
   assert.ok(commands.length >= 4 && flags.length >= 6);
-  for (const name of commands) assert.ok(text.includes(`\`ski ${name} `), name);
+  for (const name of commands) assert.ok(text.includes(`\`ski ${name}`), name);
   for (const name of flags) assert.ok(text.includes(`\`${name}`), name);
 });
 

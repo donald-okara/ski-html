@@ -5,3 +5,5 @@ export type { Beat, Block, ChartSpec, CharacterWords, Cue, Cues, CueValues, Demo
 export { characterOf, hidesAll, namesIn, showsOf, themeOf, withCharacter, withHidden, withShows, withTheme } from './settings.mjs';
 export { castOf, changeTheme, characterIn, readCast, writeCast, type Cast, type Words } from './characters';
 export * from './codeInfo';
+export { COLOURS, codeName, colourCode, isLoaded, loadLanguages, type Colour, type Piece } from './code/colours';
+export { LANGUAGES, languageOf, languagesIn } from './code/languages.mjs';

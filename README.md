@@ -96,7 +96,15 @@ A version holds this talk's files and nothing else. It is an ordinary commit on 
 
 Ski comes with one look, in light and in dusk. Press `D` to switch the window you are in.
 
-Every colour can be changed, and you can make a look of your own. [The reference](REFERENCE.md#themes) shows how.
+You can make a look of your own, and changing the colours needs no code:
+
+```
+ski new-theme my-look --for my-talk
+```
+
+![Four slides on warm paper: a title with a green mountain and an orange peak, a list, a chart with one bar in orange, and a closing slide](images/theme-colours.png)
+
+[The guide](THEMES.md) starts with colours and ends with a theme drawn from nothing. `ski check-theme my-look` says which words are hard to read.
 
 ## Sunguch
 
@@ -118,6 +126,38 @@ A new talk starts without Sunguch, and you choose slide by slide:
 In the editor, the same choices are in the **Mascot** box under each slide. You can also add [a character of your own](REFERENCE.md#characters).
 
 Sunguch is free to reuse. Take the hare to your own slides, site or stickers, under the same [Apache License 2.0](LICENSE) as the code.
+
+## Help from an AI assistant
+
+Ski comes with skills: instructions that an assistant such as Claude Code or Codex reads when you ask it for help. There is one for writing a talk, one for charts, one for themes, and more.
+
+```
+ski skills
+ski skills add all --for claude
+```
+
+They tell the assistant to keep your words and your voice, to make up nothing, and to check its own work. The copies are plain text in your project, so you can read and change them.
+
+## Why this one, if you know the old Ski
+
+There was a Ski before this one: [slides written in Kotlin](https://github.com/donald-okara/ski), with Compose Multiplatform. It is no longer developed, but the code is still there to use.
+
+The big change is what a talk is made of. There it is code, and here it is a text file.
+
+| | The old Ski | This Ski |
+| --- | --- | --- |
+| A slide is | A Compose function, in Kotlin | A few lines of text |
+| You write in | A code editor | An editor in your browser, or any text editor |
+| You need | JDK 17 or newer, and Gradle builds it | Node 22 or newer |
+| A slide can hold | Anything Compose can draw | Words, code, pictures, charts, QR codes and demos |
+
+- **You gain** an editor, a copy that opens with a double-click, a check for mistakes, and a whiteboard you can draw on.
+- **You lose** slides drawn freely in Compose, a choice of transitions, moving backgrounds, phone frames, and boxes to drag and resize.
+- **You keep** two windows, notes, steps, a timer, flashcards, and light and dark. Compose demos can still run on a slide, but you export them first.
+
+The old one is still a fine choice if your slides are Compose from edge to edge, or if you have a deck that works.
+
+There is no converter. You bring old slides over by hand, or an assistant does it with the skill `ski-import-slides`. [The reference](REFERENCE.md#coming-from-the-old-ski) has the details, and what each part turns into.
 
 ## For people who write code
 

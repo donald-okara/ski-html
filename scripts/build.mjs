@@ -14,9 +14,9 @@ const files = all.filter((file) => !file.includes('.test.'));
 
 rmSync(dist, { recursive: true, force: true });
 
-// Everything somebody can import, and the pages the command makes. What they share goes in
+// Everything somebody can import, the pages the command makes, and the languages a page takes one by one. What they share goes in
 // chunks, so a theme and the slides it draws always meet in the same copy of Ski.
-const entries = files.filter((file) => /^(src\/index|src\/format\/index|src\/\w+\/start(View)?|themes\/\w+\/(index|cues)|themes\/\w+\/\w+\/index)\.tsx?$/.test(file));
+const entries = files.filter((file) => /^(src\/index|src\/format\/index|src\/\w+\/start(View)?|src\/format\/code\/(engine|load|grammars\/\w+)|themes\/\w+\/(index|cues)|themes\/\w+\/\w+\/index)\.tsx?$/.test(file));
 await build({
   entryPoints: entries.map((file) => join(root, file)),
   outdir: dist, outbase: root, chunkNames: 'chunks/[hash]',
@@ -25,7 +25,7 @@ await build({
 
 // The command is plain JavaScript already. Styles, fonts and texts go as they are.
 for (const file of files.filter((name) => !/\.tsx?$/.test(name))) cpSync(join(root, file), join(dist, file));
-for (const extra of ['MANUAL.md', 'starter']) if (existsSync(join(root, extra))) cpSync(join(root, extra), join(dist, extra), { recursive: true });
+for (const extra of ['MANUAL.md', 'THEMES.md', 'starter', 'starter-theme', 'skills']) if (existsSync(join(root, extra))) cpSync(join(root, extra), join(dist, extra), { recursive: true });
 
 const tsc = join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc');
 execFileSync(process.execPath, [tsc, '-p', join(root, 'tsconfig.build.json')], { stdio: 'inherit' });

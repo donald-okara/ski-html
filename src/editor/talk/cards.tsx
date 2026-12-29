@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowDown, ArrowUp, Bold, Code, CircleQuestionMark, Image, List, ListOrdered, ChartColumn, MonitorPlay, Plus, QrCode, Trash2, Type, X } from 'lucide-react';
 import type { DemoRegistry } from '../../context';
+import { LANGUAGES, languageOf } from '../../format/code/languages.mjs';
+import { readCodeInfo, withLanguage } from '../../format/codeInfo';
 import { parseChart } from '../../format/parseChart';
 import type { ItemKind } from '../text/outline';
 import {
@@ -123,6 +125,9 @@ export const PictureCard: React.FC<LinesProps & { onReplace: () => void }> = ({ 
   );
 };
 
+const OTHER = 'other';
+const BY_NAME = LANGUAGES.map(({ id, name }) => ({ value: id, label: name })).sort((a, b) => a.label.localeCompare(b.label, 'en'));
+
 export const CodeCard: React.FC<LinesProps & { closed: boolean; onClose: () => void }> = ({ lines, write, tick, closed, onClose }) => {
   const [, fence, info] = lines[0].match(/^([`~]+)\s*(.*)$/)!;
   const code = lines.slice(1, closed ? -1 : undefined).join('\n');
@@ -133,14 +138,23 @@ export const CodeCard: React.FC<LinesProps & { closed: boolean; onClose: () => v
     const marks = longest >= fence.length ? fence[0].repeat(longest + 1) : fence;
     write([lines[0].replace(fence, marks), ...next, marks === fence && closed ? lines.at(-1)! : marks], 'code');
   }, tick);
+  const { language } = readCodeInfo(info);
+  const known = languageOf(language)?.id;
+  const setInfo = (words: string) => write([`${fence}${words.replace(/`/g, '').trim()}`, ...lines.slice(1)], 'language');
   return (
     <>
       {!closed && <p className="ski-warning">This code never ends, so it takes everything after it too. <button type="button" className="ski-button" onClick={onClose}>End it here</button></p>}
+      <div className="ski-row">
       <Field
         label="Language" value={info} tick={tick} placeholder="kotlin" className="ski-short" autoCapitalize="off" autoCorrect="off"
         check={(words) => (words.trim().toLowerCase() === 'chart' ? 'For a chart, press Add and choose Chart.' : undefined)}
-        write={(words) => write([`${fence}${words.replace(/`/g, '').trim()}`, ...lines.slice(1)], 'language')}
+        write={setInfo}
       />
+      <Choice
+        label="Or choose" value={known ?? (language ? OTHER : '')} onChoose={(id) => setInfo(withLanguage(info, id))}
+        options={[{ value: '', label: 'No colours' }, ...(language && !known ? [{ value: OTHER, label: language }] : []), ...BY_NAME]}
+      />
+      </div>
       <Growing className="ski-mono" aria-label="Code" spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" {...typed} />
     </>
   );

@@ -6,9 +6,11 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import type { Engine } from '../src/format/code/colours';
 import { editorPage, talkPage } from './bundle.mjs';
 import { pack } from './pack.mjs';
-import { castOf, demosIn, emptyPage, fillPage, movePictures, picturesIn } from './page.mjs';
+import { castOf, demosIn, emptyPage, fillPage, languagesOf, movePictures, picturesIn, withLanguages } from './page.mjs';
 import { serve } from './serve.mjs';
 import { findTalk, pageFor } from './talk.mjs';
 import { zip } from './zip.mjs';
@@ -34,10 +36,38 @@ const folder = talkFolder('one', {
 
 test('text in the page can’t break out of it', () => {
   const html = fillPage(page, { id: 'x', title: '$& $1', text: TEXT, artifacts: '.', pieces: [] });
-  assert.equal(html.match(/<\/script>/g)?.length, 2);
+  assert.equal(html.match(/<\/script>/g)?.length, 3);
   assert.equal(dataOf(html).text, TEXT);
   assert.equal(dataOf(html).title, '$& $1');
   assert.equal(dataOf(fillPage(html, { id: 'y', title: 't', text: 'new', artifacts: '.', pieces: [] })).text, 'new');
+});
+
+test('a page carries the languages of its talk, and nothing in them can end the script early', async () => {
+  const { languageScript } = await import('./bundle.mjs');
+  const code = await languageScript(['kotlin', 'xml']);
+  // Those two together would hide the end of the script from a browser.
+  assert.ok(code.js.includes('<!--'));
+  const html = withLanguages(page, code);
+  assert.deepEqual(languagesOf(html), ['kotlin', 'xml']);
+  assert.ok(!html.includes('<!--'));
+  assert.equal(html.match(/<\/script>/g)?.length, 3);
+  assert.ok(html.indexOf('id="ski-code"') < html.indexOf('run('));
+  const colours = (js: string) => (runInNewContext(`${js}; skiCode`) as Engine).colours('<!-- a --><b/>', 'xml');
+  assert.deepEqual([...colours(html.match(/<script id="ski-code"[^>]*>([\s\S]*?)<\/script>/)![1])!], [...colours(code.js)!]);
+  assert.equal(colours(code.js)![0], 'note');
+  // Pages from before Ski had them, and talks without code.
+  assert.equal(withLanguages('<p>old</p>', code), '<p>old</p>');
+  assert.equal(languagesOf('<p>old</p>'), undefined);
+  assert.equal((await languageScript([])).js, '');
+});
+
+test('the page of a talk gets the languages its text has now', async () => {
+  const talk = findTalk(folder);
+  assert.deepEqual(languagesOf(await pageFor(talk, ':: scene A\nhi')), []);
+  const html = await pageFor(talk, ':: scene A\n```kt\nval a = 1\n```');
+  assert.deepEqual(languagesOf(html), ['kotlin']);
+  assert.ok(html.includes('typealias') && !html.includes('AUTO_INCREMENT'));
+  assert.deepEqual(languagesOf(await pageFor(talk, ':: scene A\n```mysql\nSELECT 1\n```')), ['mysql']);
 });
 
 test('the code runs before there is anything to draw', () => {

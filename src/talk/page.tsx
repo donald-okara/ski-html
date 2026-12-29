@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ComposeDemo, type ComposePiece } from '../compose/ComposeDemo';
 import type { DemoProps, DemoRegistry } from '../context';
 import type { CharacterWords, ThemeWords } from '../format';
+import { setEngine, type Engine } from '../format/code/colours';
 import type { Character, CharacterChoice, Theme } from '../theme';
 
 // What the page for a speaker and the page for a reader share. It stays apart
@@ -33,6 +34,9 @@ export const withPieces = (pieces: ComposePiece[] = [], demos?: DemoRegistry): D
   // A talk that brings its own copy of a piece shows that one.
   ...Object.fromEntries(pieces.map((piece) => [piece.name, (props: DemoProps) => <ComposeDemo {...props} piece={piece} />])),
 });
+
+/** The rules that colour the code of this talk. `withLanguages` puts them in a script before this one. */
+export const takeLanguages = () => setEngine((globalThis as { skiCode?: Engine }).skiCode);
 
 /** Draws the page. The code is in its head, so the body may not be there yet. */
 export const draw = (what: React.ReactNode) => {

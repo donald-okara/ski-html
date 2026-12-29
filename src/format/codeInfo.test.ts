@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { colourCode, isTitleScene, parseDeck, readCodeInfo } from './index';
+import { isTitleScene, parseDeck, readCodeInfo, withLanguage } from './index';
 
 test('the line above code can name a file, a note and the lines that matter', () => {
   assert.deepEqual(readCodeInfo('ts start.ts "The screen never waits" {2, 4-5}'), { language: 'ts', label: 'start.ts', note: 'The screen never waits', lines: [2, 4, 5] });
@@ -9,18 +9,13 @@ test('the line above code can name a file, a note and the lines that matter', ()
   assert.ok(readCodeInfo('ts {1-999999999}').lines.length <= 501);
 });
 
-test('colouring never changes the code', () => {
-  const samples = ['const a = "x"; // done\n/* two\nlines */ let b = `a\nb`', "it's 'fine\nval x = '\\''", '', '\n\n', 'SELECT 1 -- one', '# hi\nx = "a"', '"open'];
-  for (const code of samples) for (const language of ['ts', 'py', 'sql', 'text', '']) {
-    assert.equal(colourCode(code, language).map((row) => row.map((p) => p.text).join('')).join('\n'), code);
-  }
-});
-
-test('comments, text and key words get their own colours', () => {
-  assert.deepEqual(colourCode("const a = 'b'; // c", 'ts'), [[
-    { text: 'const', colour: 'word' }, { text: ' a = ' }, { text: "'b'", colour: 'text' }, { text: '; ' }, { text: '// c', colour: 'note' },
-  ]]);
-  assert.deepEqual(colourCode('const', 'unheard-of'), [[{ text: 'const' }]]);
+test('another language leaves the file name, the note and the lines alone', () => {
+  assert.equal(withLanguage('ts start.ts "A note" {2, 4-5}', 'kotlin'), 'kotlin start.ts "A note" {2, 4-5}');
+  assert.equal(withLanguage('"A note" ts {2}', 'sql'), '"A note" sql {2}');
+  assert.equal(withLanguage('', 'sql'), 'sql');
+  assert.equal(withLanguage('ts{2}', 'sql'), 'sql{2}');
+  assert.equal(withLanguage('ts', ''), '');
+  assert.equal(withLanguage('ts start.ts', ''), 'text start.ts');
 });
 
 test('only a first scene of a title and plain words is a title slide', () => {

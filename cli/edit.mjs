@@ -24,7 +24,7 @@ class Refused extends Error {
 }
 
 /** Marks the page's one real script, so no other can run. @param {string} html @param {string} nonce */
-const withNonce = (html, nonce) => html.replace('</script>\n<script>', `</script>\n<script nonce="${nonce}">`);
+const withNonce = (html, nonce) => html.replace('<script id="ski-code"', (tag) => `${tag} nonce="${nonce}"`).replace('</script>\n<script>', `</script>\n<script nonce="${nonce}">`);
 
 /** @param {import('node:http').IncomingMessage} request @returns {Promise<Buffer>} */
 const bodyOf = async (request) => {

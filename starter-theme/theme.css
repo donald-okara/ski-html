@@ -1,0 +1,137 @@
+/*
+ * The colours, fonts and surfaces of NAME.
+ *
+ * Change what is after a colon, save, and reload the page to see it.
+ * A colour can be a code such as #7a3fc4 or a name such as teal.
+ * Delete a line to get back what Ski (classic) has.
+ * When you are done:  ski check-theme FOLDER
+ */
+
+/* ------------------------------------------------------------ Light slides */
+
+[data-ski-look="ID"] {
+  /* Fonts. The first name is used if the computer or this file has it. */
+  --ski-font-title: "Anybody", system-ui, sans-serif;               /* titles and big numbers */
+  --ski-font-body: "Onest", system-ui, sans-serif;                  /* ordinary words */
+  --ski-font-code: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;  /* code */
+
+  /* Surfaces: what is behind things */
+  --ski-board: #ffffff;       /* the slide */
+  --ski-backdrop: #f3eef8;    /* around the slide */
+  --ski-raised: #f7f3fb;      /* quotes, table heads, and the snow under a mascot */
+  --ski-code: #f7f3fb;        /* behind code */
+  --ski-line: #e6ddee;        /* thin lines */
+  --alp-groove: #ece5f2;      /* the trail at the edge, where the talk has yet to go */
+
+  /* Words */
+  --ski-ink: #2b1238;         /* titles, numbers and code */
+  --ski-text: #4a3357;        /* ordinary words */
+  --ski-muted: #6c587a;       /* small labels and notes under charts */
+  --ski-link: #7a3fc4;        /* links */
+
+  /* The two colours that glow: the newest point, the bar that matters, the peak */
+  --alp-tip: #9565df;
+  --alp-tail: #e0521b;
+
+  /* Charts: the bars that don't stand out, and up to four lines or groups */
+  --alp-run: #8e78a2;
+  --alp-series-1: #7f43cc;
+  --alp-series-2: #d24e19;
+  --alp-series-3: #00809a;
+  --alp-series-4: #8a6a12;
+
+  /* Code: key words, text in quotes, comments and the rest, then the line that stands out */
+  --ski-code-word: #7a3fc4;
+  --ski-code-text: #a33f12;
+  --ski-code-note: #6c587a;
+  --ski-code-type: #0c6a6e;    /* types and tags */
+  --ski-code-name: #1f57b8;    /* functions and settings */
+  --ski-code-number: #a33f12;
+  --ski-code-mark: #0c6a6e;    /* annotations, such as @Override */
+  --ski-code-added: #17734a;   /* the two sides of a diff */
+  --ski-code-removed: #b3203c;
+  --alp-tint: #fbede8;
+
+  /* The mountain on the title slide: the far hills, the side in the light, the side in the shade */
+  --alp-far: #f5f0fa;
+  --alp-lit-1: #f1eaf8;
+  --alp-lit-2: #e7ddf2;
+  --alp-lit-3: #dccfea;
+  --alp-dim-1: #cdbce0;
+  --alp-dim-2: #bca8d3;
+  --alp-dim-3: #ad97c7;
+
+  /* Buttons in your window during a talk, and what has the keyboard */
+  --ski-accent: #7a3fc4;
+  --ski-focus: #7a3fc4;
+  --ski-on-focus: #ffffff;    /* words on a button that is filled in */
+  --ski-edge: #8e78a2;        /* the edge of a button */
+  --ski-pressed: #e9ddf6;     /* a button that is on */
+  --ski-soon: #a33f12;        /* the clock, when the time is nearly up */
+  --ski-over: #b3203a;        /* the clock, when it is over */
+  --ski-warning: #a33f12;     /* a message about something that doesn't work */
+
+  /* Sunguch the hare */
+  --sunguch-coat: #41205a;
+  --sunguch-face: #f8f1fd;
+  --sunguch-tip: #9565df;     /* the tips of the skis */
+  --sunguch-tail: #e0521b;    /* the other end */
+}
+
+/* ------------------------------------------------------------- Dark slides */
+
+.ski-dark[data-ski-look="ID"], .ski-dark [data-ski-look="ID"] {
+  --ski-board: #1c1029;
+  --ski-backdrop: #120a1c;
+  --ski-raised: #271838;
+  --ski-code: #271838;
+  --ski-line: #3d2a52;
+  --alp-groove: #33224a;      /* the trail at the edge, where the talk has yet to go */
+
+  --ski-ink: #fbf7ff;
+  --ski-text: #ddd0e9;
+  --ski-muted: #b3a1c4;
+  --ski-link: #d4baf6;
+
+  --alp-tip: #d4baf6;
+  --alp-tail: #f0784c;
+
+  --alp-run: #8b72a6;
+  --alp-series-1: #a878e6;
+  --alp-series-2: #e2683a;
+  --alp-series-3: #1d9dba;
+  --alp-series-4: #a8861f;
+
+  --ski-code-word: #d4baf6;
+  --ski-code-text: #ffaa86;
+  --ski-code-note: #b3a1c4;
+  --ski-code-type: #86dccb;
+  --ski-code-name: #a3cbff;
+  --ski-code-number: #ffaa86;
+  --ski-code-mark: #86dccb;
+  --ski-code-added: #8fe0ae;
+  --ski-code-removed: #ff9db0;
+  --alp-tint: #3a1f36;
+
+  --alp-far: #25173a;
+  --alp-lit-1: #4c3669;
+  --alp-lit-2: #432e5e;
+  --alp-lit-3: #3a2752;
+  --alp-dim-1: #2f1f45;
+  --alp-dim-2: #291a3d;
+  --alp-dim-3: #231535;
+
+  --ski-accent: #d4baf6;
+  --ski-focus: #d4baf6;
+  --ski-on-focus: #1c1029;
+  --ski-edge: #8b72a6;
+  --ski-pressed: #3d2a52;
+  --ski-soon: #ffaa86;
+  --ski-over: #ff8f9c;
+  --ski-warning: #ffaa86;
+
+  --sunguch-coat: #e9ddf6;
+  --sunguch-face: #ffffff;
+  --sunguch-tip: #d4baf6;
+  --sunguch-tail: #f0784c;
+}

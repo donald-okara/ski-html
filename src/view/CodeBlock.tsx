@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { marked } from 'marked';
-import { colourCode, readCodeInfo } from '../format/codeInfo';
+import { codeName, colourCode } from '../format/code/colours';
+import { readCodeInfo } from '../format/codeInfo';
 import type { BoxProps } from '../theme';
 import { Markdown } from './Markdown';
 import { Safely } from './Safely';
+import { useLanguages } from './useLanguages';
 
 const CodeBlock: React.FC<{ code: string; info: string; Box: React.ComponentType<BoxProps>; stage: boolean }> = ({ code, info, Box, stage }) => {
   const { language, label, note, lines } = useMemo(() => readCodeInfo(info), [info]);
-  const rows = useMemo(() => colourCode(code, language), [code, language]);
+  const ready = useLanguages(language);
+  const rows = useMemo(() => colourCode(code, language), [code, language, ready]);
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard?.writeText(code).then(() => {
@@ -16,7 +19,7 @@ const CodeBlock: React.FC<{ code: string; info: string; Box: React.ComponentType
     }, () => undefined);
   };
   const body = (
-    <div className="ski-code">
+    <div className="ski-code" role="group" aria-label={codeName(language)}>
       <pre><code>
         {rows.map((row, i) => (
           <span key={i} className={lines.includes(i + 1) ? 'ski-code-line ski-code-here' : 'ski-code-line'}>

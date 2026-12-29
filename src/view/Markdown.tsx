@@ -1,7 +1,26 @@
-import React, { useEffect, useRef } from 'react';
-import { marked } from 'marked';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { marked, Renderer, type Tokens } from 'marked';
+import { codeName, colourCode } from '../format/code/colours';
+import { languagesIn } from '../format/code/languages.mjs';
+import { readCodeInfo } from '../format/codeInfo';
+import { useLanguages } from './useLanguages';
 
 marked.setOptions({ gfm: true, breaks: true });
+
+const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The page marked makes, with colours in its code and a name for screen readers. The text stays the same. */
+class WithColours extends Renderer {
+  override code(token: Tokens.Code) {
+    const { language } = readCodeInfo(token.lang ?? '');
+    const rows = colourCode(token.text.replace(/\n$/, ''), language);
+    const code = rows.map((row) => row.map(({ text, colour }) => (colour ? `<span class="ski-code-${colour}">${escape(text)}</span>` : escape(text))).join('')).join('\n');
+    return super.code(token)
+      .replace('<pre>', () => `<pre role="group" aria-label="${escape(codeName(language))}">`)
+      .replace(/(<code[^>]*>)[\s\S]*?(\n?)(?=<\/code>)/, (_, open: string, end: string) => `${open}${code}${end}`);
+  }
+}
+const renderer = new WithColours();
 
 interface MarkdownProps {
   content: string;
@@ -10,10 +29,11 @@ interface MarkdownProps {
 export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const htmlContent = marked.parse(content || '') as string;
+  const ready = useLanguages(useMemo(() => languagesIn(content || '').join(' '), [content]));
+  const htmlContent = useMemo(() => marked.parse(content || '', { renderer }) as string, [content, ready]);
 
-  // Enhance code blocks with copy buttons and styling after render
-  useEffect(() => {
+  // Enhance code blocks with copy buttons and styling, before anything is painted
+  useLayoutEffect(() => {
     if (!containerRef.current) return;
 
     const preElements = containerRef.current.querySelectorAll('pre');

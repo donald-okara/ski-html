@@ -31,6 +31,12 @@
   --ski-code-word: #7a3fc4;
   --ski-code-text: #a33f12;
   --ski-code-note: #6c587a;
+  --ski-code-type: #0c6a6e;
+  --ski-code-name: #1f57b8;
+  --ski-code-number: #a33f12;
+  --ski-code-mark: #0c6a6e;
+  --ski-code-added: #17734a;
+  --ski-code-removed: #b3203c;
 
   /* The glow, the ski tracks, the mountain and the charts */
   --alp-tip: #9565df;
@@ -80,6 +86,12 @@
   --ski-code-word: #d4baf6;
   --ski-code-text: #ffaa86;
   --ski-code-note: #b3a1c4;
+  --ski-code-type: #86dccb;
+  --ski-code-name: #a3cbff;
+  --ski-code-number: #ffaa86;
+  --ski-code-mark: #86dccb;
+  --ski-code-added: #8fe0ae;
+  --ski-code-removed: #ff9db0;
 
   --alp-tip: #d4baf6;
   --alp-tail: #f0784c;

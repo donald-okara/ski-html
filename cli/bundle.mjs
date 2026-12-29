@@ -7,6 +7,17 @@ import { emptyPage } from './page.mjs';
 const ski = fileURLToPath(new URL('../src/', import.meta.url));
 
 export const MANUAL = fileURLToPath(new URL('../MANUAL.md', import.meta.url));
+/** The guide to making a theme. It is a file of its own, and also a part of the manual. */
+export const GUIDE = fileURLToPath(new URL('../THEMES.md', import.meta.url));
+
+/**
+ * The manual as one text, with the guide in it. Pictures stay out, and links between the two files
+ * become links between pages. A link to any other file keeps only its words.
+ */
+export const manualText = () => [MANUAL, GUIDE].map((file) => readFileSync(file, 'utf8')
+  .replace(/^!\[[^\]]*\]\([^)]*\)\n+/gm, '')
+  .replace(/\]\((?:MANUAL|THEMES)\.md#/g, '](#')
+  .replace(/\[([^\]]+)\]\((?:[\w-]+\/)*[\w-]+\.\w+(?:#[\w-]*)?\)/g, '$1')).join('\n\n');
 
 /** The themes Ski comes with. */
 const OWN = fileURLToPath(new URL('../themes/', import.meta.url));
@@ -62,35 +73,70 @@ const partCode = (name, which, from, styles = ['talk.css', 'theme.css']) => {
 const characterCode = (name, character, from) => partCode(name, character, from, ['character.css']);
 const importCss = (/** @type {string[]} */ ...names) => names.map((name) => `import ${JSON.stringify(`${ski}${name}`)};`);
 
-/** One page with nothing left to load. Fonts too. @param {string[]} code @param {string} [look] @param {string[]} [cast] */
-const bundle = async (code, look, cast) => {
+/** A page carries the languages it shows, so what a site uses to fetch them stays out of it. @type {import('esbuild').Plugin} */
+const noFetching = {
+  name: 'no-fetching',
+  setup: (build) => {
+    build.onResolve({ filter: /\/format\/code\/load(\.js)?$/ }, () => ({ path: 'load', namespace: 'no-fetching' }));
+    build.onLoad({ filter: /.*/, namespace: 'no-fetching' }, () => ({ contents: "export const fetchLanguages = async () => { throw new Error('not in this page'); };" }));
+  },
+};
+
+/** @param {string[]} code */
+const scriptOf = async (code) => {
   const { build } = await import('esbuild');
   const { outputFiles } = await build({
     stdin: { contents: code.join('\n'), resolveDir: ski, loader: 'tsx' },
     bundle: true, minify: true, write: false, outdir: 'out', format: 'iife', target: 'es2022', jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl' },
-    plugins: [fromSki],
+    plugins: [fromSki, noFetching],
     logLevel: 'error',
   });
   const text = (/** @type {string} */ ending) => outputFiles.find((file) => file.path.endsWith(ending))?.text ?? '';
-  return emptyPage({ js: text('.js'), css: text('.css'), look, cast });
+  return { js: text('.js'), css: text('.css') };
+};
+
+/** One page with nothing left to load. Fonts too. @param {string[]} code @param {string} [look] @param {string[]} [cast] */
+const bundle = async (code, look, cast) => emptyPage({ ...await scriptOf(code), look, cast });
+
+/** @type {Map<string, Promise<string>>} */
+const scripts = new Map();
+/**
+ * The rules that colour these languages, for `withLanguages`. `languagesIn` finds what a text needs.
+ * `engine` is the part that every language needs. A site can keep that apart, and put the scripts one after another.
+ * @param {string[]} ids @param {{ engine?: boolean }} [options]
+ */
+export const languageScript = async (ids, { engine = ids.length > 0 } = {}) => {
+  if (!ids.length && !engine) return { js: '', ids };
+  const key = `${ids} ${engine}`;
+  let js = scripts.get(key);
+  if (!js) {
+    js = scriptOf([
+      ...(engine ? [`import { createEngine } from ${JSON.stringify(`${ski}format/code/engine`)};`, 'globalThis.skiCode = createEngine();'] : []),
+      ...ids.flatMap((id, i) => [`import language${i} from ${JSON.stringify(`${ski}format/code/grammars/${id}`)};`, `globalThis.skiCode.add(language${i});`]),
+    ]).then((made) => made.js);
+    scripts.set(key, js);
+  }
+  return { js: await js, ids };
 };
 
 /**
  * Puts Ski, a theme and its demos into one page.
  * A theme is a package or a folder with a default export, and `talk.css` or `theme.css` beside it.
- * @param {{ theme?: string, demos?: string, from?: string, themeFrom?: string, look?: string, themes?: Record<string, { words?: string[] }>, cast?: string[], characters?: Record<string, { from: string, words?: string[] }>, charactersFrom?: string, view?: boolean }} [options]
+ * @param {{ theme?: string, demos?: string, from?: string, themeFrom?: string, look?: string, themes?: Record<string, { words?: string[] }>, cast?: string[], characters?: Record<string, { from: string, words?: string[] }>, charactersFrom?: string, view?: boolean, pictures?: boolean }} [options]
  * `from` is the folder that names are looked up from, and `themeFrom` the same for the theme.
  * `look` is the id a talk used to ask for this theme, and `themes` all the ids it could have used.
  * `view` makes the page for people who only watch. Fill it with `fillPage` and what `audienceDeck` gives.
+ * `pictures` makes the page that `ski pictures` photographs. It is filled in the same way.
  * `cast` is everyone the talk names, on any slide, and `characters` all it could name. The theme's own is always in the page.
  */
-export const talkPage = async ({ theme = 'alpenglow', demos, from = process.cwd(), themeFrom = from, look, themes = {}, cast = [], characters = {}, charactersFrom = from, view = false } = {}) => {
+export const talkPage = async ({ theme = 'alpenglow', demos, from = process.cwd(), themeFrom = from, look, themes = {}, cast = [], characters = {}, charactersFrom = from, view = false, pictures = false } = {}) => {
+  const [start, file] = pictures ? ['startPictures', 'pictures/start'] : view ? ['startView', 'talk/startView'] : ['startTalk', 'talk/start'];
   const names = (/** @type {Record<string, { words?: string[] }>} */ all) => JSON.stringify(Object.entries(all).map(([id, { words }]) => ({ id, words })));
   const people = cast.map((id, i) => ({ id, name: `character${i}`, code: characterCode(`character${i}`, characters[id].from, charactersFrom).code }));
   return bundle([
-    `import { ${view ? 'startView' : 'startTalk'} as start } from ${JSON.stringify(`${ski}talk/${view ? 'startView' : 'start'}`)};`, ...importCss('ski.css', 'talk/talk.css', ...(view ? ['talk/view.css'] : [])),
+    `import { ${start} as start } from ${JSON.stringify(`${ski}${file}`)};`, ...importCss('ski.css', 'talk/talk.css', ...(view ? ['talk/view.css'] : [])),
     ...partCode('theme', theme, themeFrom).code,
     ...people.flatMap(({ code }) => code),
     ...(demos ? [`import * as demos from ${JSON.stringify(find(demos, from))};`] : []),
@@ -111,8 +157,53 @@ export const editorPage = async ({ theme = 'alpenglow', demos, from = process.cw
     `import { startEditor } from ${JSON.stringify(`${ski}editor/start`)};`, ...importCss('ski.css', 'talk/talk.css', 'editor/editor.css'),
     ...usual.code, ...[...others, ...people].flatMap(({ code }) => code),
     ...(demos ? [`import * as demos from ${JSON.stringify(find(demos, from))};`] : []),
-    `startEditor({ theme, themeManual: ${JSON.stringify(usual.manual)}, manual: ${JSON.stringify(readFileSync(MANUAL, 'utf8'))}${demos ? ', demos: demos.default ?? demos.DEMOS' : ''},`,
+    `startEditor({ theme, themeManual: ${JSON.stringify(usual.manual)}, manual: ${JSON.stringify(manualText())}${demos ? ', demos: demos.default ?? demos.DEMOS' : ''},`,
     `themes: [${others.map(({ id, name, manual }) => `{ id: ${JSON.stringify(id)}, theme: ${name}, manual: ${JSON.stringify(manual)} }`).join(', ')}],`,
     `characters: [${people.map(({ id, name, manual }) => `{ id: ${JSON.stringify(id)}, character: ${name}, manual: ${JSON.stringify(manual)} }`).join(', ')}] });`,
   ]);
+};
+
+const EMPTY = /** @type {const} */ ('empty');
+/**
+ * Code for `runLocked`: a theme, characters and the names of the demos, without their styles, and `call` on them.
+ * `call` can use `check` (src/check/start), `manualPage`, `given` and `parts`.
+ * @param {string} call @param {{ theme?: string, demos?: string, from?: string, themes?: Record<string, { from: string }>, characters?: Record<string, { from: string }>, themesFrom?: string }} [options] As for `editorPage`.
+ */
+export const partsCode = async (call, { theme = 'alpenglow', demos, from = process.cwd(), themes = {}, characters = {}, themesFrom = from } = {}) => {
+  const { build } = await import('esbuild');
+  const each = (/** @type {Record<string, { from: string }>} */ all, /** @type {string} */ name) => Object.entries(all).map(([id, one], i) => ({ id, name: `${name}${i}`, file: find(one.from, themesFrom) }));
+  const [looks, people] = [each(themes, 'theme'), each(characters, 'character')];
+  const { outputFiles } = await build({
+    stdin: {
+      contents: [
+        `import * as check from ${JSON.stringify(`${ski}check/start`)};`,
+        `import { manualPage } from ${JSON.stringify(`${ski}manual/start`)};`,
+        `import theme from ${JSON.stringify(find(theme, from))};`,
+        ...[...looks, ...people].map(({ name, file }) => `import ${name} from ${JSON.stringify(file)};`),
+        ...(demos ? [`import * as demos from ${JSON.stringify(find(demos, from))};`] : []),
+        `const parts = { theme, themes: [${looks.map(({ id, name }) => `{ id: ${JSON.stringify(id)}, theme: ${name} }`)}], characters: [${people.map(({ id, name }) => `{ id: ${JSON.stringify(id)}, character: ${name} }`)}]${demos ? ', demos: Object.keys(demos.default ?? demos.DEMOS)' : ''} };`,
+        `answer(${call});`,
+      ].join('\n'),
+      resolveDir: ski, loader: 'tsx',
+    },
+    bundle: true, write: false, format: 'esm', platform: 'node', target: 'node22', jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    loader: { '.css': EMPTY, '.woff2': EMPTY, '.woff': EMPTY, '.ttf': EMPTY, '.png': EMPTY, '.svg': EMPTY, '.jpg': EMPTY, '.webp': EMPTY },
+    plugins: [fromSki, noFetching],
+    logLevel: 'silent',
+  });
+  return outputFiles[0].text;
+};
+
+/** What `ski check-theme` reads: code that says what a theme is, and everything it wears as one stylesheet, with nothing made shorter. @param {string} folder */
+export const themeParts = async (folder) => {
+  const { build } = await import('esbuild');
+  const { code } = partCode('theme', folder, folder);
+  const { outputFiles, warnings } = await build({
+    stdin: { contents: [...importCss('ski.css', 'talk/talk.css'), ...code, 'console.log(theme);'].join('\n'), resolveDir: ski, loader: 'tsx' },
+    bundle: true, write: false, outdir: 'out', absWorkingDir: folder, format: 'esm', jsx: 'automatic', supported: { nesting: false },
+    loader: { '.woff2': EMPTY, '.woff': EMPTY, '.ttf': EMPTY, '.otf': EMPTY, '.png': EMPTY, '.svg': EMPTY, '.jpg': EMPTY, '.webp': EMPTY },
+    plugins: [fromSki, noFetching], logLevel: 'silent',
+  });
+  return { css: outputFiles.find((file) => file.path.endsWith('.css'))?.text ?? '', warnings, code: await partsCode('check.themeFacts(theme)', { theme: folder, from: folder }) };
 };

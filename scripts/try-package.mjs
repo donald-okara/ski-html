@@ -30,6 +30,39 @@ try {
     writeFileSync(join(home, 'my-talk/talk.md'), ':: scene Hello\nWords\n');
   }
 
+  assert.match(ski('check', 'my-talk'), /Nothing to fix/);
+  assert.match(ski('manual', 'charts'), /^# Charts/);
+  say('ski check and ski manual answer');
+
+  ski('new-theme', 'my-look', '--for', 'my-talk', '--add');
+  assert.doesNotMatch(ski('check-theme', 'my-look'), /To fix/);
+  assert.equal(JSON.parse(readFileSync(join(home, 'my-talk/talk.json'), 'utf8')).theme, '../my-look');
+  assert.equal(JSON.parse(readFileSync(join(home, 'package.json'), 'utf8')).ski.themes['my-look'].from, './my-look');
+  say('ski new-theme makes a theme, and the talk uses it');
+
+  ski('skills', 'add', 'all', '--for', 'claude');
+  assert.ok(existsSync(join(home, '.claude/skills/ski-write-talk/SKILL.md')));
+  say('ski skills copies the skills');
+
+  // The guide's third level, with a theme that has a drawing in it.
+  const guide = readFileSync(join(home, 'node_modules/ski-html/dist/THEMES.md'), 'utf8');
+  for (const [, name, text] of guide.matchAll(/^```\w+ (my-poster\/[\w.]+)\n([\s\S]*?)^```$/gm)) {
+    mkdirSync(join(home, 'my-poster'), { recursive: true });
+    writeFileSync(join(home, name), text);
+  }
+  assert.doesNotMatch(ski('check-theme', 'my-poster'), /To fix/);
+  say('the theme from the guide works');
+
+  // It needs a browser. A computer without one can still do everything else.
+  try {
+    ski('pictures', 'my-talk');
+    assert.ok(existsSync(join(home, 'my-talk-pictures/all.png')));
+    say('ski pictures saves the slides');
+  } catch (error) {
+    if (process.env.CI || error instanceof assert.AssertionError) throw error;
+    say('ski pictures was left out: no browser here');
+  }
+
   ski('pack', 'my-talk', '--out', 'packed');
   const page = readFileSync(join(home, 'packed/index.html'), 'utf8');
   assert.match(page, /data:font\/woff2/, 'the fonts are inside');

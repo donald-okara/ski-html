@@ -32,6 +32,8 @@ All four have to pass. They run again on every pull request.
 | `cli/` | The `ski` command |
 | `themes/alpenglow/` | Ski (classic), and Sunguch the hare |
 | `samples/`, `starter/` | Talks to open and to copy |
+| `starter-theme/` | What `ski new-theme` copies |
+| `skills/` | Instructions for AI assistants |
 | `exporter/` | Makes clips and live pages from Compose demos |
 
 ## Some rules
@@ -42,6 +44,14 @@ All four have to pass. They run again on every pull request.
 - Everything has to work with no network.
 - Every position of Sunguch comes from the pose and the seconds alone. No clocks and no random numbers there.
 - Use plain words, in the interface and in the code.
+
+## Releasing
+
+1. Change the version: `npm version 0.2.0 --no-git-tag-version`. It changes `package.json` and `package-lock.json`.
+2. In `CHANGELOG.md`, write `## 0.2.0 - 2027-01-31` under **Next**, with the date of that day, and move the lines there.
+3. When that is on `main` and its tests pass, push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+
+GitHub then runs every test, publishes to npm and makes the release from the changelog. It stops before publishing if the versions differ, the changelog has no entry, the commit is not on `main` or npm has that version already. If it stops, delete the tag, fix the problem and push the tag again.
 
 ## How a change comes in
 

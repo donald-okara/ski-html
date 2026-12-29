@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ComposeDemo } from '../compose/ComposeDemo';
 import { SkiProvider, type DemoProps, type DemoRegistry } from '../context';
+import { everyLanguage } from '../format/code/all';
+import { setEngine } from '../format/code/colours';
 import { plain, wearTheme, type Character, type CharacterChoice, type Theme, type ThemeChoice } from '../theme';
 import type { EditorData } from './api';
 import { Editor } from './Editor';
@@ -22,6 +24,7 @@ interface EditorPage {
 
 /** Starts the page `ski edit` serves. */
 export const startEditor = ({ theme = plain, themes = [], characters = [], demos, manual = '', themeManual = '' }: EditorPage) => {
+  setEngine(everyLanguage());
   const data = JSON.parse(document.getElementById('ski-talk')?.textContent || 'null') as EditorData;
   const all: DemoRegistry = {
     ...Object.fromEntries(data.pieces.map((piece) => [piece.name, (props: DemoProps) => <ComposeDemo {...props} piece={piece} />])),

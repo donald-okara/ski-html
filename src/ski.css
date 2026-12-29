@@ -23,7 +23,7 @@
   --ski-edge: #8a90a0;     /* borders of buttons */
   --ski-track: #d5d8e0;    /* progress still to come */
   --ski-link: #0b57d0;
-  --ski-good: #187a3c;
+  --ski-good: #14692f;
   --ski-warning: #8a5300;
 }
 
@@ -150,7 +150,7 @@
 
 .ski-missing { border: 1px dashed var(--ski-warning); border-radius: 0.4rem; padding: 0.8rem 1rem; color: var(--ski-warning); font-size: 0.9rem; }
 
-/* Code and QR codes inside a theme's Box. */
+/* Code and QR codes inside a theme's Box. A theme that sets none of the --ski-code-… colours gets a mix of its own. */
 .ski-code { position: relative; }
 .ski-code pre { overflow-x: auto; font-size: 0.875rem; line-height: 1.65; color: var(--ski-ink); }
 .ski-code pre code { display: block; width: max-content; min-width: 100%; }
@@ -158,6 +158,12 @@
 .ski-code-word { color: var(--ski-code-word, var(--ski-link)); }
 .ski-code-text { color: var(--ski-code-text, var(--ski-good)); }
 .ski-code-note { color: var(--ski-code-note, var(--ski-muted)); }
+.ski-code-type { color: var(--ski-code-type, color-mix(in srgb, var(--ski-link), var(--ski-good))); }
+.ski-code-name { color: var(--ski-code-name, color-mix(in srgb, var(--ski-link), var(--ski-ink))); }
+.ski-code-number { color: var(--ski-code-number, var(--ski-code-text, var(--ski-good))); }
+.ski-code-mark { color: var(--ski-code-mark, var(--ski-code-type, color-mix(in srgb, var(--ski-link), var(--ski-good)))); }
+.ski-code-added { color: var(--ski-code-added, var(--ski-good)); }
+.ski-code-removed { color: var(--ski-code-removed, var(--ski-warning)); }
 .ski-code-here { background: var(--ski-code-here, color-mix(in srgb, var(--ski-accent) 14%, transparent)); font-weight: 600; }
 .ski-code .ski-copy { position: absolute; top: 0; right: 0; min-height: 2rem; padding: 0 0.5rem; background: var(--ski-code); }
 .ski-canvas .ski-code pre { font-size: 34px; }

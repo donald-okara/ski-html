@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { namesIn, themeOf } from '../src/format/settings.mjs';
-import { castOf, isTalkPage, lookOf, titleOf } from './page.mjs';
+import { castOf, isTalkPage, languagesIn, languagesOf, lookOf, titleOf, withLanguages } from './page.mjs';
 
 const json = (/** @type {string} */ file) => {
   if (!existsSync(file)) return {};
@@ -80,21 +80,31 @@ export const findTalk = (path, { cwd = process.cwd(), packed: usePacked = true, 
 };
 /** @typedef {ReturnType<typeof findTalk>} Talk */
 
-/** The page with no talk in it yet, in the look and with everyone the text names. @param {Talk} talk */
-export const pageFor = async (talk, text = talk.read().text) => {
+/** The page with no talk in it yet, in the look and with everyone and every language the text names. @param {Talk} talk @param {string} [text] @param {boolean} [pictures] For the page `ski pictures` needs. */
+export const pageFor = async (talk, text = talk.read().text, pictures = false) => {
+  const page = await emptyPageFor(talk, text, pictures);
+  const ids = languagesIn(text);
+  // A folder from "ski pack" may have all it needs already.
+  const has = languagesOf(page);
+  if (!has || ids.every((id) => has.includes(id))) return page;
+  const { languageScript } = await import('./bundle.mjs');
+  return withLanguages(page, await languageScript(ids));
+};
+/** @param {Talk} talk @param {string} text @param {boolean} pictures */
+const emptyPageFor = async (talk, text, pictures) => {
   const { code, themes, characters, cwd, pages } = talk;
   const asked = themeOf(text);
   const look = asked !== undefined && Object.hasOwn(themes, asked) ? asked : undefined;
   const cast = namesIn(text).filter((id) => Object.hasOwn(characters, id)).sort();
-  if (code.packed) {
+  if (code.packed && !pictures) {
     const page = readFileSync(code.packed, 'utf8');
     if ((!look || lookOf(page) === look) && cast.every((id) => castOf(page).includes(id))) return page;
   }
-  const key = `${look ?? ''} ${cast}`;
+  const key = `${look ?? ''} ${cast}${pictures ? ' pictures' : ''}`;
   const made = pages.get(key);
   if (made) return made;
   const { talkPage } = await import('./bundle.mjs');
-  const page = talkPage({ demos: code.demos, from: code.from, theme: code.theme, themeFrom: code.from, themes, cast, characters, charactersFrom: cwd, ...(look && { look, theme: themes[look].from, themeFrom: cwd }) });
+  const page = talkPage({ demos: code.demos, from: code.from, theme: code.theme, themeFrom: code.from, themes, cast, characters, charactersFrom: cwd, pictures, ...(look && { look, theme: themes[look].from, themeFrom: cwd }) });
   pages.set(key, page);
   return page;
 };

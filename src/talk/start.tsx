@@ -3,7 +3,7 @@ import type { ComposePiece } from '../compose/ComposeDemo';
 import { SkiProvider } from '../context';
 import { parseDeck } from '../format';
 import { plain, wearTheme, wordsFor } from '../theme';
-import { draw, peopleIn, withPieces, type TalkPage } from './page';
+import { draw, peopleIn, takeLanguages, withPieces, type TalkPage } from './page';
 import { TalkPresenter } from './TalkPresenter';
 import { TalkSlides } from './TalkSlides';
 import { schemeOf, wearScheme } from './useScheme';
@@ -22,6 +22,7 @@ export interface TalkData {
 
 /** Starts the page: your window at "/", and the audience's at "/?slides". "/?notes" is your window by itself. */
 export const startTalk = ({ theme = plain, demos, look, themes = [], cast = [], characters = [] }: TalkPage) => {
+  takeLanguages();
   const data = JSON.parse(document.getElementById('ski-talk')?.textContent || 'null') as TalkData | null;
   const all = withPieces(data?.pieces, demos);
   const people = peopleIn({ theme, cast, characters });

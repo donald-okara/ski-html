@@ -1,5 +1,6 @@
 import type { Cues } from '../../format';
 import { SHORTCUTS, type TalkWindow } from '../../talk/keys';
+import { LANGUAGES } from '../../format/code/languages.mjs';
 import { CHARTS, VERSIONS } from '../choices';
 import { EDITOR_KEYS } from '../keys';
 
@@ -38,6 +39,7 @@ const talkKeys = (window?: TalkWindow): Row[] => SHORTCUTS.filter((one) => one.w
 export const listFor = (name: string, { cues = {}, mac = false }: { cues?: Cues; mac?: boolean } = {}): Row[] | undefined => {
   switch (name) {
     case 'commands': return Object.values(COMMANDS).map(({ write, says }) => ({ code: write, says }));
+    case 'languages': return LANGUAGES.map(({ id, name, also }) => ({ name, code: id, says: also.length ? `Also ${also.join(', ')}` : '' }));
     case 'charts': return CHARTS.map(({ label, says }) => ({ name: label, says }));
     case 'demos': return VERSIONS.map(({ label, says }) => ({ name: label, says }));
     case 'editor keys': return EDITOR_KEYS.map(({ keys, does, inList }) => ({ keys: keys.map((key) => press(key, mac)), says: `${does}${inList ? '. In the list of slides' : ''}` }));

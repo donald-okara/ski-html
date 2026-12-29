@@ -1,10 +1,15 @@
 // Works in a browser too: a site can build the same folder for a download.
 import { marked } from 'marked';
+export { LANGUAGES, languagesIn } from '../src/format/code/languages.mjs';
 export { titleOf } from '../src/format/settings.mjs';
 
 /** @typedef {{ id: string, title: string, text: string, artifacts: string, pieces: { name: string, title: string, alt: string, width: number, height: number }[] }} TalkData */
 
 const DATA = /(<script type="application\/json" id="ski-talk">)([\s\S]*?)(<\/script>)/;
+const CODE = /<script id="ski-code"[^>]*>[\s\S]*?<\/script>/;
+
+/** Code that can stand in a page. A "<!--" in it could hide the end of the script. @param {string} js */
+const inPage = (js) => js.replace(/<\/(script)/gi, '<\\/$1').replaceAll('<!--', '<\\x21--');
 
 /** The page before any talk is in it. The code is in the head so it can choose light or dark before anything is drawn. @param {{ js: string, css: string, look?: string, cast?: string[] }} code */
 export const emptyPage = ({ js, css, look, cast }) => `<!doctype html>
@@ -17,7 +22,8 @@ export const emptyPage = ({ js, css, look, cast }) => `<!doctype html>
 <link rel="icon" href="data:,">
 <style>${css.replace(/<\/(style)/gi, '<\\/$1')}</style>
 <script type="application/json" id="ski-talk">null</script>
-<script>${js.replace(/<\/(script)/gi, '<\\/$1')}</script>
+<script id="ski-code" data-languages=""></script>
+<script>${inPage(js)}</script>
 </head>
 <body>
 <div id="ski"></div>
@@ -33,6 +39,15 @@ export const lookOf = (html) => html.slice(0, 200).match(/<html[^>]* data-look="
 
 /** The ids of the characters a page was made for, beside the theme's own. @param {string} html */
 export const castOf = (html) => html.slice(0, 200).match(/<html[^>]* data-cast="([^"]*)"/)?.[1].split(' ') ?? [];
+
+/**
+ * Gives a page the rules that colour its code. A page from before Ski had them stays as it is.
+ * @param {string} page @param {{ js: string, ids: string[] }} code `js` comes from `languageScript`.
+ */
+export const withLanguages = (page, { js, ids }) => page.replace(CODE, () => `<script id="ski-code" data-languages="${ids.join(' ')}">${inPage(js)}</script>`);
+
+/** The languages a page can colour, or undefined for one that has no place for them. @param {string} html */
+export const languagesOf = (html) => html.match(CODE)?.[0].match(/data-languages="([^"]*)"/)?.[1].split(' ').filter(Boolean);
 
 /** @template {TalkData} T @param {string} page @param {T} data */
 export const fillPage = (page, data) => {

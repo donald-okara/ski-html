@@ -1,6 +1,6 @@
 {
   "name": "ski-html",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Slides, talks and interactive articles from one text file.",
   "license": "Apache-2.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/donald-okara/ski-html.git"
   },
+  "funding": "https://buymeacoffee.com/donaldokara",
   "keywords": [
     "slides",
     "presentation",
@@ -66,7 +67,8 @@
   ],
   "sideEffects": [
     "*.css",
-    "**/start.js"
+    "**/start.js",
+    "./dist/src/index.js"
   ],
   "scripts": {
     "lint": "tsc --noEmit",
@@ -78,6 +80,7 @@
   },
   "dependencies": {
     "esbuild": "^0.28.0",
+    "highlight.js": "^11.13.0",
     "lucide-react": "^0.546.0",
     "marked": "^18.0.14",
     "qrcode-generator": "^2.0.4",

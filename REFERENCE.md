@@ -50,6 +50,8 @@ Markdown, plus a few lines that start with `::`.
 
 To show a line that starts with `::`, write `\::`.
 
+A code block takes the colours of the language written after its three marks: ```` ```kotlin ````. Ski knows Shell, C, C++, C#, CSS, Dart, Diff, Dockerfile, Go, GraphQL, Groovy, HTML, Java, JavaScript, JSON, JSX, Kotlin, Lua, Markdown, MySQL, PHP, PostgreSQL, Python, Ruby, Rust, Scala, SCSS, SQL, SQLite, Swift, TOML, TSX, TypeScript, XML and YAML, and their usual short names, such as `kt`, `py` or `postgres`. Gradle files are `kotlin` or `groovy`. Any other language shows in one colour. [highlight.js](https://highlightjs.org) reads the code, with some rules of Ski's own.
+
 A chart is a code block marked `chart`. `type` is `bar`, `line` or `number`.
 
     ```chart
@@ -102,6 +104,18 @@ A talk folder can have a `talk.json`:
 To share `theme`, `demos` and `artifacts` between all the talks in a project, put them under `"ski"` in its `package.json`. `--theme`, `--demos` and `--artifacts` win over both. Run `ski --help` for the rest.
 
 To build a packed talk on a web page, see `fillPage` in `ski-html/page` and `zip` in `ski-html/zip`.
+
+Three commands help before the talk:
+
+| Command | What it does |
+| --- | --- |
+| `ski check my-talk` | Lists mistakes in the text with their lines, slides with too much on them, and gaps marked `[TODO: …]`. It ends with code 1 if there is something to fix |
+| `ski pictures my-talk` | Saves a PNG of every step and one of all of them. `--slide 3` for one slide, `--dark` for the dark look. The notes are never in them. It uses the Chrome, Edge, Brave or Chromium on the computer, or the one in `SKI_BROWSER` |
+| `ski manual charts` | Prints a page of the manual, or searches it |
+
+## Skills for AI assistants
+
+`skills/` has instructions for assistants that can read files, one folder for each job, in the [Agent Skills](https://agentskills.io) format. `ski skills` lists them, and `ski skills add all --for claude` copies them into the project: to `.claude/skills` for Claude Code, and to `.agents/skills` for `codex`, `cursor`, `gemini`, `vscode` and `opencode`. It writes nothing else, and it leaves a copy you changed as it is.
 
 ## The editor
 
@@ -194,6 +208,8 @@ export default { ...alpenglow, id: 'my-look', base: 'ski', name: 'My look' };
 
 ## Themes
 
+[The guide to making a theme](THEMES.md) goes from changing colours to a look of your own. `ski new-theme my-look` makes the folder and `ski check-theme my-look` checks it. This part lists what a theme can hold.
+
 Colours, type and surfaces are CSS variables. They are listed at the top of [ski.css](src/ski.css). Set your own in a stylesheet that loads after it:
 
 ```css
@@ -202,6 +218,22 @@ Colours, type and surfaces are CSS variables. They are listed at the top of [ski
   --ski-font-title: 'Your font', sans-serif;
 }
 ```
+
+Code has nine colours. A theme that sets none gets them from its other colours. Keep each one readable on `--ski-code`, and on the lines that stand out:
+
+| Variable | What it colours | Without it |
+| --- | --- | --- |
+| `--ski-code-word` | Key words | `--ski-link` |
+| `--ski-code-text` | Text in quotes | `--ski-good` |
+| `--ski-code-note` | Comments | `--ski-muted` |
+| `--ski-code-type` | Types, tags and selectors | A mix of `--ski-link` and `--ski-good` |
+| `--ski-code-name` | Functions, attributes and settings | A mix of `--ski-link` and `--ski-ink` |
+| `--ski-code-number` | Numbers | `--ski-code-text` |
+| `--ski-code-mark` | Annotations, and lines such as `#include` | `--ski-code-type` |
+| `--ski-code-added`, `--ski-code-removed` | The two sides of a diff | `--ski-good`, `--ski-warning` |
+| `--ski-code-here` | Behind a line that stands out | A little of `--ski-accent` |
+
+A site gets the rules of a language from its own files the first time a slide shows it. To have them earlier, call `loadLanguages('kotlin', 'sql')`. A talk carries the rules of its own languages, so it needs no network.
 
 The rest is an object:
 
@@ -320,6 +352,64 @@ These lines are for decks and talks. A video shows mascots by default, whatever 
 In `parseDeck`'s result, `scene.standing` says who stands there: missing for the usual character, and empty for nobody. `beat.each` has the values of everyone by id, and `beat.says` the line. `withShows(text, on)` and `withHidden(text, hide)` change the two lines for the whole deck.
 
 A theme can change the bubble with `--ski-say-board`, `--ski-say-ink`, `--ski-say-edge` and `--ski-say-font`, or style `.ski-bubble`.
+
+## Coming from the old Ski
+
+The first Ski was made with Kotlin and Compose Multiplatform. This compares the two as they were in December 2026.
+
+| | The old Ski | This Ski |
+| --- | --- | --- |
+| Slides | `slide(…) { }` in a `generateDeck` list, each one a composable | `:: scene` in `talk.md` |
+| Steps | `steps` on the slide, with `RevealItem` or `RevealBulletList` | `:: beat` |
+| Moving between slides | Horizontal, vertical, fade or none, for each slide | No choice. A new step comes in with a short move |
+| Notes | A list of points for each slide | `:: say`, for each step |
+| Timer | One time for the whole talk | One for the whole talk, and one for a scene if you want. It says how far ahead or behind you are |
+| Whiteboard | Typing | Drawing with pens, and typing, on both windows |
+| Code | A viewer for Kotlin, with a focus mode and folded lambdas | Any language, with a file name, a note and lines that stand out |
+| Charts | Bars and columns, stat tiles and a timeline, as composables | Bars, lines and one big number, as text |
+| Look | `AppTheme`, frames and moving backgrounds, in Kotlin | A theme: colours in CSS, and React if you want more |
+| Layout | Panes and boxes to drag and resize, scattered grids, phone frames | One column. Text shrinks to fit. Anything else is a demo |
+| Demos | Part of the slide, so they share its state | A React component, or an exported Compose app |
+| Runs as | A web app and a desktop app, with starting points for Android and iOS | Pages in your browser |
+| To take along | The web build on a host, or a desktop app you build | A folder that opens with a double-click |
+| In your own project | A Compose library on Maven Central | React components on npm |
+
+Two things about Compose demos are different here. A demo runs in a page of its own inside the slide, so it can't change the slide around it. And a copy made with `ski pack` plays the clip, because browsers block the live app there. Exporting needs JDK 21 and a copy of this repository, and ffmpeg for the clip.
+
+### Keys that changed
+
+The arrows left and right, Space, Enter, Backspace, `D`, `W`, `T`, `C`, `N`, `[`, `]` and Esc do the same as before. So does Ctrl or Cmd with `+`, `-` and `0`. These are different:
+
+| Key | The old Ski | This Ski |
+| --- | --- | --- |
+| `↑` | Toolbar | Back. The toolbar is on `M`, in the audience's window |
+| `↓` | Hint | Next. Slides before and after are on `H` |
+| `F` | Flashcards | Flashcards in your window, full screen in the audience's |
+| Page Up, Page Down | Nothing | Back and next, for clickers |
+| `B` | Nothing | Blanks the audience's screen |
+
+### Bring your slides over
+
+There is no converter, because a slide in Kotlin can be anything. Do it by hand, or let an assistant start: add the skill with `ski skills add ski-import-slides --for claude`, and ask it to bring your old deck over. It reads the Kotlin, shows you a plan, and doesn't change the old files. Check its work, slide by slide.
+
+1. Make a talk with `ski new my-talk`.
+2. For each `slide(…)`, write a `:: scene` with its title. The `label` was only for the contents and the footer, so look at the slide for the real title.
+3. Copy the words. Put `:: beat` where a `RevealItem` came in.
+4. Put the `notes` after `:: say`, in the step they belong to.
+5. Write charts again as `chart` blocks, with the same numbers.
+6. For a slide that is really an app, export the composable with [exporter](exporter/README.md), or take a picture of it.
+7. Run `ski check my-talk`, and go through the talk once with `ski present my-talk`.
+
+### When to stay
+
+The old one is still a fine choice when:
+
+- your slides are Compose from edge to edge, and the drawing is the point
+- a demo and the slide around it have to share state
+- you want your slides as a desktop app
+- you have a deck that works, and no reason to move it
+
+It gets no new versions, so keep a copy of what you use.
 
 ## Work on it
 

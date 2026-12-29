@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = readdirSync(resolve(root, 'src'), { recursive: true })
   .map((name) => resolve(root, 'src', String(name)))
-  .filter((file) => /\.(ts|tsx|css)$/.test(file));
+  // The samples are code to look at, not code that runs.
+  .filter((file) => /\.(ts|tsx|css)$/.test(file) && !/code[\\/]samples\.ts$/.test(file));
 const { dependencies, peerDependencies } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 const declared = Object.keys({ ...dependencies, ...peerDependencies });
 

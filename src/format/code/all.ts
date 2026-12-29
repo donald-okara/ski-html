@@ -1,0 +1,43 @@
+// Every language, for the editor: somebody can write any of them.
+import bash from './grammars/bash';
+import c from './grammars/c';
+import cpp from './grammars/cpp';
+import csharp from './grammars/csharp';
+import css from './grammars/css';
+import dart from './grammars/dart';
+import diff from './grammars/diff';
+import dockerfile from './grammars/dockerfile';
+import go from './grammars/go';
+import graphql from './grammars/graphql';
+import groovy from './grammars/groovy';
+import html from './grammars/html';
+import java from './grammars/java';
+import javascript from './grammars/javascript';
+import json from './grammars/json';
+import jsx from './grammars/jsx';
+import kotlin from './grammars/kotlin';
+import lua from './grammars/lua';
+import markdown from './grammars/markdown';
+import mysql from './grammars/mysql';
+import php from './grammars/php';
+import postgresql from './grammars/postgresql';
+import python from './grammars/python';
+import ruby from './grammars/ruby';
+import rust from './grammars/rust';
+import scala from './grammars/scala';
+import scss from './grammars/scss';
+import sql from './grammars/sql';
+import sqlite from './grammars/sqlite';
+import swift from './grammars/swift';
+import toml from './grammars/toml';
+import tsx from './grammars/tsx';
+import typescript from './grammars/typescript';
+import xml from './grammars/xml';
+import yaml from './grammars/yaml';
+import { createEngine } from './engine';
+
+export const everyLanguage = () => {
+  const engine = createEngine();
+  for (const one of [bash, c, cpp, csharp, css, dart, diff, dockerfile, go, graphql, groovy, html, java, javascript, json, jsx, kotlin, lua, markdown, mysql, php, postgresql, python, ruby, rust, scala, scss, sql, sqlite, swift, toml, tsx, typescript, xml, yaml]) engine.add(one);
+  return engine;
+};
