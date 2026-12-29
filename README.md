@@ -121,6 +121,14 @@ Ski is also a set of React components, so the same text can be an article on you
 
 Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Support
+
+Ski is free. If it helps you, you can buy me a coffee.
+
+<a href="https://www.buymeacoffee.com/donaldokara">
+  <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="40">
+</a>
+
 ## Licence
 
 Copyright 2026 Donald Isoe. Ski and its look are under the [Apache License 2.0](LICENSE). The fonts have a licence of their own, the SIL Open Font License 1.1. It is beside them, in [themes/alpenglow/fonts](themes/alpenglow/fonts) and [exporter](exporter/FONTS-OFL.txt).
