@@ -36,6 +36,9 @@ const showLines = (lines) => find(lines, 'mascot', TOP).filter(({ id }) => id ==
 /** @param {string[]} lines */
 const hideLines = (lines) => find(lines, 'hide', TOP).filter(({ id }) => /^mascots?$/.test(id));
 
+/** The last line that names one counts, known or not. @param {string[]} lines */
+const transitionLines = (lines) => find(lines, 'transition', TOP);
+
 const split = (/** @type {string} */ text) => (text ?? '').replace(/^\uFEFF/, '').split(/\r\n?|\n/);
 
 /** What a talk without a name is called: its first scene. @param {string} text */
@@ -69,6 +72,18 @@ export const showsOf = (text) => {
 
 /** Are they hidden on every slide? ":: character off" is the older way to say so. @param {string} text */
 export const hidesAll = (text) => hideLines(split(text)).length > 0 || characterOf(text) === 'off';
+
+/** How one slide can change into the next. */
+export const TRANSITIONS = /** @type {const} */ (['none', 'fade', 'slide', 'morph']);
+/** @param {string} written @returns {(typeof TRANSITIONS)[number] | undefined} */
+export const readTransition = (written) => TRANSITIONS.find((one) => one === (/^off$/i.test(written.trim()) ? 'none' : written.trim().toLowerCase()));
+
+/**
+ * What ":: transition name" above the first slide says, whether there is such a transition or not.
+ * @param {string} text
+ * @returns {string | undefined}
+ */
+export const transitionOf = (text) => transitionLines(split(text)).at(-1)?.id;
 
 /**
  * Every character a deck names, on any slide.
@@ -152,6 +167,13 @@ export const withCharacter = (text, id) => put(text, characterLines, id ? `:: ch
  * @returns {string}
  */
 export const withShows = (text, on) => put(text, showLines, on === null ? null : `:: mascot ${on ? 'on' : 'off'}`, [characterLines, themeLines]);
+
+/**
+ * The same text with another transition for every slide that doesn't say it itself. `null` takes the line out.
+ * @param {string} text @param {string | null} name
+ * @returns {string}
+ */
+export const withTransition = (text, name) => put(text, transitionLines, name === null ? null : `:: transition ${name}`, [hideLines, showLines, characterLines, themeLines]);
 
 /**
  * Hides them on every slide, or brings back what each slide says.

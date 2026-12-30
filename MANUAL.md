@@ -64,7 +64,7 @@ When you start Ski from a terminal, the editor opens only on that computer. A ph
 - **Slides, Content, Notes, Time and Look** are buttons, at the bottom or on the right. They choose what you see beside the slide.
 - **Slides** is the list. The buttons to add, move, copy and delete a slide are under it.
 - **Content** has the title and everything on the slide. **+ Add** floats over it.
-- **Look** also has the choices for mascots on every slide. The **Mascot** box for one slide is under **Content**.
+- **Look** also has the choices for the transition and the mascots on every slide. The **Mascot** box for one slide is under **Content**.
 - **The arrows** under the slide go to the slide before and the next one. The steps are next to them.
 - **The three dots** at the top have what doesn't fit: File, Slides: light or dark, Offline copy and Help. When something needs fixing, they say so.
 
@@ -223,7 +223,19 @@ Some demos have three versions:
 
 <!-- list: demos -->
 
-On the day, press `L` to swap between live and clip. While you use a live demo it has the keyboard, and `Esc` gives it back. Page Up and Page Down always move the slides.
+A version is off when the demo doesn't have it, and the editor says why. **Live** has to be asked for when the demo is exported, and an app that is only for Android can't have it. A demo without a clip shows the still.
+
+A demo that shows a whole screen of an app has a phone around it. Choose another under **Phone around it**, or in the text file write one of these after the name:
+
+<!-- list: phones -->
+
+A small part of an app has no phone, unless you choose one. The phone is drawn by Ski, so you can change it at any time and the demo's files stay the same.
+
+If a slide has one phone and some words, the words go beside it.
+
+On the day, press `L` to swap between live and clip.
+
+You can use a live demo from your own window. It runs once, on the slides, and your window shows it moving: tap, drag, scroll and type there, and it happens on the slides. A small dot shows people where you press. While you use a demo it has the keyboard, and `Esc` gives it back. Page Up and Page Down always move the slides.
 
 ## QR codes
 
@@ -272,6 +284,31 @@ You can make a theme of your own, and changing the colours needs no code. The gu
 ### What this theme adds
 
 <!-- list: theme words -->
+
+## Transitions
+
+A transition is how one slide goes into the next. A new talk has none: the next slide is there at once.
+
+<!-- list: transitions -->
+
+- **For the whole talk,** choose under **Transition**, on the right.
+- **For one slide,** use the **Transition** box below the things on it. It is about how you come into that slide. **Same as talk** follows the whole talk.
+
+**Morph** is at its best when two slides share something. Put the same demo alone on one slide, and beside words on the next: the phone moves over, and the app in it keeps running. It works for titles, pictures, lists and charts too, if they are the same on both.
+
+Going back plays the same movement the other way. Steps, and jumps to a slide further away, change at once. You never have to wait: the next press always counts. Your own window has no transitions, and people who ask their computer for less motion don't see them.
+
+In the text file, a slide has the line below its `:: scene`. Above the first slide, it counts for every slide.
+
+```ski
+:: scene The app
+:: demo order-screen live
+
+:: scene What it does
+:: transition morph
+:: demo order-screen live
+- You order before you leave home
+```
 
 ## Mascots
 
@@ -530,7 +567,11 @@ Type these in a terminal.
 | `ski check-theme my-look` | Says what is wrong in a theme, and what is hard to read |
 | `ski skills` | Lists the [skills](#help-from-an-ai-assistant) for AI assistants |
 | `ski manual charts` | Shows a page of this manual. Any other word searches in it |
-| `ski --help` | Lists all of this |
+| `ski doctor` | Says what is missing on this computer, and how to get it. It only looks. To see if there is a newer Ski, it asks npm |
+| `ski help` | Lists all of this |
+| `ski help present` | Shows everything about one command. `ski present --help` does the same |
+
+In the folder of a talk you can leave out its name: `ski present` is enough. That works for `edit`, `present`, `pack`, `check` and `pictures`.
 
 | Add this | What it does |
 | --- | --- |
@@ -544,6 +585,9 @@ Type these in a terminal.
 | `--theme name` | Uses another theme |
 | `--demos file` | Uses your own demos |
 | `--artifacts folder` | Where exported demos are |
+| `--help` | Shows the options of a command |
+
+Words like these have colours in a terminal. Set `NO_COLOR=1` if you want none.
 
 Everything runs on your computer. Nobody else can open your talk, and no account is needed.
 
@@ -606,6 +650,8 @@ Then start your assistant in that folder and ask in your own words: "Help me wri
 
 **Theme.** How the slides look. Change it under **Theme**.
 
+**Transition.** How one slide goes into the next.
+
 ## When something goes wrong
 
 ### It says "Not saved"
@@ -638,7 +684,13 @@ Its file isn't in the talk's folder. Press **Change picture** and choose it agai
 
 ### A live demo doesn't start
 
-After a few seconds the clip plays instead. You can also press `L` to swap to it.
+After a few seconds the clip plays instead, or the still shows if there is no clip. You can also press `L` to swap to it.
+
+If **Live** is off in the editor, that demo has no live version, and the editor says why. "Not chosen in the export" means that whoever made it can still add it.
+
+### A live demo stands still in my window
+
+Your window can only show it moving when one of the two windows opened the other. Close the slides, then press **Open the slides** in your window. You can also use the demo in the slides window.
 
 ### The text on a slide is too small
 

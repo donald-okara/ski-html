@@ -1,0 +1,26 @@
+[versions]
+# The oldest versions Ski works with, and not the newest: what is made with these can be read by all the later ones.
+kotlin = "2.2.20"
+compose = "1.10.3"
+androidCompose = "1.9.0"
+androidActivity = "1.11.0"
+androidLifecycle = "2.9.4"
+agp = "9.5.1"
+robolectric = "4.18.1"
+androidAll = "16-robolectric-13921718"
+coroutines = "1.10.2"
+junit = "4.13.2"
+
+[libraries]
+kgp-api = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+agp-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+android-all = { module = "org.robolectric:android-all", version.ref = "androidAll" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

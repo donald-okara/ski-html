@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize, Minimize, Moon, PenLine, Sun, SquareArrowOutUpRight } from 'lucide-react';
+import { Together } from '../compose/together';
 import { themed } from '../context';
 import type { ParsedDeck } from '../format';
 import { deckSteps, isInteractive, stepFromHash } from '../deck/steps';
@@ -8,6 +9,7 @@ import type { Action } from './keys';
 import { useSwipe } from './swipe';
 import { undo, zoomBy } from './talkState';
 import { addMinute } from './timer';
+import { useOtherWindow } from './useOtherWindow';
 import { useScheme } from './useScheme';
 import { useTalk } from './useTalk';
 import { useTalkKeys } from './useTalkKeys';
@@ -29,6 +31,8 @@ export const TalkSlides: React.FC<TalkWindowProps> = themed(({ deck, id, otherUr
   const steps = useMemo(() => deckSteps(deck), [deck]);
   const { state, latest, change, go, by } = useTalk(id, steps.length, 'slides');
   const { dark, toggle: toggleDark } = useScheme('slides', state, change);
+  const { win, opened } = useOtherWindow(id, 'slides');
+  const together = useMemo(() => ({ me: 'slides' as const, other: win }), [win]);
   const [awake, setAwake] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [full, setFull] = useState(false);
@@ -71,7 +75,7 @@ export const TalkSlides: React.FC<TalkWindowProps> = themed(({ deck, id, otherUr
       case 'theme': return toggleDark?.();
       case 'fullscreen': return toggleFull();
       case 'toolbar': return setPinned(!pinned);
-      case 'openPresenter': return void window.open(otherUrl, `ski-presenter-${id}`, 'popup,width=1280,height=800');
+      case 'openPresenter': return opened(window.open(otherUrl, `ski-presenter-${id}`, 'popup,width=1280,height=800'));
       case 'longer': return change({ timer: addMinute(now.timer, 1, planned, Date.now()) });
       case 'shorter': return change({ timer: addMinute(now.timer, -1, planned, Date.now()) });
       case 'zoomIn': return change({ zoom: zoomBy(now.zoom, 1) });
@@ -102,7 +106,7 @@ export const TalkSlides: React.FC<TalkWindowProps> = themed(({ deck, id, otherUr
       onPointerMove={(e) => e.pointerType === 'mouse' && wake()}
       onClick={(e) => !state.board.open && !isInteractive(e.target) && by(1)}
     >
-      <Stage deck={deck} step={step} audience textZoom={state.zoom} />
+      <Together value={together}><Stage deck={deck} step={step} audience textZoom={state.zoom} /></Together>
       {state.board.open && <div className="ski-talk-cover"><Whiteboard state={state} change={change} windowDark={dark} /></div>}
       {state.blank && <div className="ski-talk-blank" />}
       {bar && !state.board.open && (

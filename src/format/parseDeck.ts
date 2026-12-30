@@ -1,8 +1,9 @@
 import { castOf, either, readCast, swapWords, type Words } from './characters';
 import { commandsWith, FENCE, fenceEnd, knownCommand, plainNote, readTime, UNKNOWN } from './lineRules';
 import { parseChart } from './parseChart';
-import { hidesAll, showsOf } from './settings.mjs';
-import { DEMO_VERSIONS, type Beat, type Block, type Cues, type CueValues, type ParsedDeck, type Problem, type Scene, type Standing } from './types';
+import { hidesAll, readTransition, showsOf, TRANSITIONS, transitionOf } from './settings.mjs';
+import { readDemo } from './demoLine.mjs';
+import { type Beat, type Block, type Cues, type CueValues, type ParsedDeck, type Problem, type Scene, type Standing } from './types';
 
 // Turns the text of a deck into scenes and beats. The format is Markdown
 // plus lines that start with "::" (see REFERENCE.md). A theme can add words of
@@ -63,6 +64,7 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
 
   const shows = showsOf(source);
   const hidden = hidesAll(source);
+  const usually = readTransition(transitionOf(source) ?? '');
   const ids = characters.map(({ id }) => id);
   const wordsOf = (id?: string): Cues => characters.find((one) => one.id === id)?.cues ?? {};
   const main = chosen?.id ?? usual;
@@ -70,10 +72,11 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
   const talkStanding = talkCast.length > 1 || talkCast[0]?.side === 'left' ? talkCast : undefined;
   const people = new Set(talkStanding?.slice(1).map(({ id }) => id));
 
-  /** The `:: character` and `:: mascot` lines of the scene that starts at `from`. They count for all of it. */
+  /** The `:: character`, `:: mascot` and `:: transition` lines of the scene that starts at `from`. They count for all of it. */
   const slideSettings = (from: number) => {
     let cast: Standing[] | undefined;
     let on: boolean | undefined;
+    let comes: string | undefined;
     for (let i = from; i < lines.length; i++) {
       const fence = lines[i].match(FENCE);
       if (fence) {
@@ -85,12 +88,13 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
       const says = rest.trim().toLowerCase();
       if (command === 'scene' || command === 'beat') break;
       if (command === 'mascot' && (says === 'on' || says === 'off')) on = says === 'on';
+      if (command === 'transition' && says) comes = says;
       if (command === 'character') {
         const read = readCast(says, ids).people;
         if (read.length) cast = read;
       }
     }
-    return { cast, on };
+    return { cast, on, comes };
   };
 
   /** The ids of whoever is on this slide, or would be if they showed. The first one's words need no name. */
@@ -107,13 +111,16 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
   for (const who of everyone) values[who] = Object.fromEntries(Object.entries(own(who)).map(([word, cue]) => [word, cue.start]));
 
   const arrive = (target: Scene, from: number | null) => {
-    const { cast, on } = from === null ? { cast: undefined, on: undefined } : slideSettings(from);
+    const { cast, on, comes } = from === null ? { cast: undefined, on: undefined, comes: undefined } : slideSettings(from);
     const standing = cast ?? talkStanding;
     here = standing ? standing.map(({ id }) => id) : [main];
     words = here[0] === main ? cues : swapWords(cues, wordsOf(main), wordsOf(here[0]));
     for (const { id } of cast ?? []) people.add(id);
     if (hidden || !(on ?? shows ?? true)) target.standing = [];
     else if (standing) target.standing = standing;
+    // A word nobody knows is no transition, not the one of the talk.
+    const transition = comes === undefined ? usually : readTransition(comes);
+    if (transition && transition !== 'none') target.transition = transition;
   };
   /** Gives a beat the values as they are now. */
   const dress = (target: Beat) => {
@@ -274,6 +281,14 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
     } else if (command === 'hide') {
       if (!/^mascots?$/i.test(rest)) report(i, 'Write ":: hide mascots", above the first scene, to hide them on every slide.');
       else if (explicitScene) report(i, 'This hides them on every slide, so put it above the first scene. For this slide only, write ":: mascot off".');
+    } else if (command === 'transition') {
+      const says = rest.toLowerCase();
+      if (explicitScene && (scene.beats.length || beat.line !== scene.line)) report(i, 'How a slide comes in is for the whole slide, so put this line above its first ":: beat".');
+      else if (!rest) report(i, `Say which transition. Choose ${either([...TRANSITIONS])}.`);
+      else if (!readTransition(says)) {
+        const guess = closest(says, [...TRANSITIONS]);
+        report(i, `There is no transition called "${rest}", so ${explicitScene ? 'this slide' : 'the talk'} has none.${guess ? ` Did you mean "${guess}"?` : ''} Choose ${either([...TRANSITIONS])}.`);
+      }
     } else if (command === 'line') {
       // Any known name, so a name that isn't on this slide never ends up among the words.
       const [, name, after] = rest.match(/^([^\s:]+)\s*:\s*(.*)$/) ?? [];
@@ -318,10 +333,8 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
       // Above the first scene, a cue for the whole deck is a setting, not a step.
       if (explicitScene || cue.lasts === 'scene') cueChanged = true;
     } else {
-      // The last word may choose a version: ":: demo list-detail clip".
-      const words = rest.toLowerCase().split(/\s+/);
-      const show = words.length > 1 ? DEMO_VERSIONS.find((version) => version === words.at(-1)) : undefined;
-      const name = show ? words.slice(0, -1).join(' ') : rest.toLowerCase();
+      const demo = readDemo(rest);
+      const { name } = demo;
       if (script) {
         report(i, 'This demo is inside the speaker script, so readers will not see it. Move it above ":: say".');
       } else if (!name) {
@@ -334,7 +347,7 @@ export const parseDeck = (source: string, options: ParseOptions = {}): ParsedDec
             `There is no demo called "${name}". ${options.demos.length ? `Available: ${options.demos.join(', ')}.` : 'None are registered yet; ask for one to be built.'}`
           );
         }
-        addBlock(show ? { kind: 'demo', name, show } : { kind: 'demo', name });
+        addBlock({ kind: 'demo', ...demo });
       }
     }
   }

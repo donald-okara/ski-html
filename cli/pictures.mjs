@@ -5,6 +5,7 @@ import { ask } from './check.mjs';
 import { demosIn, fillPage } from './page.mjs';
 import { HOST, serve } from './serve.mjs';
 import { Oops, pageFor } from './talk.mjs';
+import { PLAIN } from './terminal.mjs';
 
 const OURS = /^(all|slide-\d+(-step-\d+)?)\.png$/;
 const COLUMNS = 3;
@@ -72,11 +73,11 @@ export const pictures = async (talk, out, { dark = false, slide } = {}) => {
 };
 
 const percent = (/** @type {number} */ zoom) => `${Math.round(zoom * 100)}%`;
-/** The result in words. @param {Awaited<ReturnType<typeof pictures>>} result @param {string} out */
-export const picturesText = ({ title, names, small }, out) => {
+/** The result in words. @param {Awaited<ReturnType<typeof pictures>>} result @param {string} out @param {import('./terminal.mjs').Paint} [paint] */
+export const picturesText = ({ title, names, small }, out, paint = PLAIN) => {
   const notes = small.flatMap(({ slide, text, line }) => [
     ...(text < 1 ? [`  Slide ${slide}: the text shrank to ${percent(text)} to fit`] : []),
     ...(line === 0 ? [`  Slide ${slide}: what the character says is too long, and its end is cut off`] : line < 1 ? [`  Slide ${slide}: what the character says shrank to ${percent(line)}`] : []),
   ]);
-  return [title, '', `Ready: ${out}`, ...(names[0] === 'all.png' ? ['  all.png shows every step on one page', `  ${names.length - 1} more, one for each step`] : [`  ${names[0]}`]), ...(notes.length ? ['', 'Worth a look', ...notes] : []), '', 'They show the slides only, never the notes.'].join('\n');
+  return [`${paint.good(paint.on ? '✓ ' : '')}${paint.title(`${title}: ${names.length === 1 ? 'the picture is' : 'the pictures are'} ready`)}`, `  ${paint.name(out)}`, '', ...(names[0] === 'all.png' ? ['  all.png shows every step on one page', `  ${names.length - 1} more, one for each step`] : [`  ${names[0]}`]), ...(notes.length ? ['', paint.head('Worth a look'), ...notes] : []), '', paint.soft('They show the slides only, never the notes.')].join('\n');
 };

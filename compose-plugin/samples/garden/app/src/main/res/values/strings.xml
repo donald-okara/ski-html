@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Garden</string>
+    <string name="today">Today</string>
+    <string name="all">All plants</string>
+    <string name="thirsty">Thirsty</string>
+    <string name="happy">Happy</string>
+    <string name="water">Water</string>
+    <string name="watered">Watered</string>
+    <string name="sheet_title">Give it a drink?</string>
+    <string name="sheet_text">About one cup, close to the soil.</string>
+    <string name="done">Done</string>
+</resources>

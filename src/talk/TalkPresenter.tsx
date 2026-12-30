@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, GalleryHorizontal, Keyboard, Layers, List, Minus, Moon, NotebookText, Pause, PenLine, Play, Plus, Presentation, RotateCcw, ScreenShareOff, Sun,
 } from 'lucide-react';
+import { Together } from '../compose/together';
 import { useDemoKeyboard } from '../compose/useDemoKeyboard';
 import { themed, useSki } from '../context';
 import { deckSteps } from '../deck/steps';
@@ -16,6 +17,7 @@ import { useSwipe } from './swipe';
 import type { TalkWindowProps } from './TalkSlides';
 import { startOver, switchScheme, undo, zoomBy } from './talkState';
 import { addMinute, clockText, elapsed, mood, toggle, totalTime } from './timer';
+import { useOtherWindow } from './useOtherWindow';
 import { schemeOf, useScheme } from './useScheme';
 import { store, useTalk } from './useTalk';
 import { useTalkKeys } from './useTalkKeys';
@@ -53,7 +55,17 @@ export const TalkPresenter: React.FC<TalkWindowProps> = themed(({ deck, id, titl
   const { state, latest, change, go, by, other, swapDemo } = useTalk(id, steps.length, 'presenter');
   const { dark, toggle: toggleDark } = useScheme('presenter', state, change);
   const { dark: slidesDark } = schemeOf(useSki().theme, state.dark.slides);
+  const { win, opened } = useOtherWindow(id, 'presenter');
   const demoHasKeys = useDemoKeyboard();
+  /** How many demos here have the keyboard, and how many can only be a still picture. */
+  const [holding, setHolding] = useState(0);
+  const [stills, setStills] = useState(0);
+  const slidesWindow = other.open ? win : null;
+  const together = useMemo(() => ({
+    me: 'presenter' as const, other: slidesWindow,
+    onKeys: (held: boolean) => setHolding((n) => n + (held ? 1 : -1)),
+    onStill: (still: boolean) => setStills((n) => Math.max(0, n + (still ? 1 : -1))),
+  }), [slidesWindow]);
   const [layout, setLayout] = useState(readLayout);
   const [panel, setPanel] = useState<'contents' | 'shortcuts' | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -69,8 +81,9 @@ export const TalkPresenter: React.FC<TalkWindowProps> = themed(({ deck, id, titl
 
   // ------------------------------------------------------- The other window
   const openSlides = () => {
-    const opened = window.open(otherUrl, `ski-slides-${id}`, 'popup,width=1280,height=720');
-    setBlocked(!opened);
+    const slides = window.open(otherUrl, `ski-slides-${id}`, 'popup,width=1280,height=720');
+    opened(slides);
+    setBlocked(!slides);
   };
   const tried = useRef(false);
   useEffect(() => {
@@ -214,19 +227,24 @@ export const TalkPresenter: React.FC<TalkWindowProps> = themed(({ deck, id, titl
           <button type="button" onClick={openSlides}><Presentation />Open the slides</button>
         </div>
       )}
-      {other.open && (demoHasKeys || !other.full || state.blank) && (
+      {other.open && (holding > 0 || demoHasKeys || !other.full || state.blank) && (
         <p className="ski-talk-note" role="status">
-          {demoHasKeys ? 'The demo has the keyboard. Esc in that window gives it back. Page Up and Page Down still move.'
+          {holding > 0 ? 'The demo has the keyboard. Esc gives it back. Page Up and Page Down still move.'
+            : demoHasKeys ? 'The demo has the keyboard. Esc in that window gives it back. Page Up and Page Down still move.'
             : state.blank ? 'The audience sees a blank screen. Press B to show the slide.'
               : 'The slides aren’t full screen. Drag that window to the projector, click it, and press F.'}
         </p>
+      )}
+
+      {stills > 0 && !alone && !state.board.open && (
+        <p className="ski-talk-note" role="status">The live demo is a still picture here. {other.open ? 'Use it in the slides window, or close that window and open it from this one.' : 'It runs in the slides window.'}</p>
       )}
 
       <div className={`ski-talk-main ${side ? 'ski-talk-with-side' : ''}`}>
         <div className="ski-talk-stage" ref={slide}>
           {state.board.open ? <Whiteboard state={state} change={change} windowDark={dark} /> : (
             <div className="ski-talk-slide">
-              <Stage deck={deck} step={step} textZoom={state.zoom} onFit={setFit} peek />
+              <Together value={together}><Stage deck={deck} step={step} textZoom={state.zoom} onFit={setFit} peek /></Together>
               {layout.notes === 'cards' && <Flashcards key={step.scene} cards={cards} start={starts[step.beat]} />}
             </div>
           )}

@@ -27,7 +27,7 @@ export const lookFor = (text: string, ski: { theme: Theme; themes: ThemeChoice[]
   const look = choice?.theme ?? ski.theme;
   const someone = cast.id === cast.usual ? undefined : people.find(({ id }) => id === cast.id)?.character;
   const theme = someone ? withSomeone(look, someone) : look;
-  const words: Cues = { theme: setting, character: setting, mascot: setting, hide: setting };
+  const words: Cues = { theme: setting, character: setting, mascot: setting, hide: setting, transition: setting };
   for (const other of [...ski.themes, ...people]) Object.assign(words, Object.fromEntries((other.words ?? []).map((word) => [word, setting])), other.cues);
   return { written, choice, theme, cast, words: { ...words, ...theme.cues } };
 };

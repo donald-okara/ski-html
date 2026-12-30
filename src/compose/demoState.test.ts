@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { demoReducer, demoStart, readMessage, type DemoState } from './demoState';
+import { demoReducer, demoStart, readMessage, fitsByHeight, liveFolder, type DemoState } from './demoState';
 
 const run = (state: DemoState, ...events: Parameters<typeof demoReducer>[1][]) => events.reduce(demoReducer, state);
 const fresh: DemoState = { showing: 'still', waiting: false, broken: [] };
@@ -17,6 +17,14 @@ test('a small screen, or a site without the live build, offers the clip only', (
 test('the writer can limit what readers are offered', () => {
   assert.deepEqual(demoStart({ place: 'reader', show: 'clip', small: false, liveBuilt: true }).offers, ['clip']);
   assert.deepEqual(demoStart({ place: 'reader', show: 'still', small: false, liveBuilt: true }).offers, []);
+});
+
+test('without a clip there is no button for it, and the stage goes on to the still', () => {
+  assert.deepEqual(demoStart({ place: 'reader', small: false, liveBuilt: true, noClip: true }).offers, ['live']);
+  assert.deepEqual(demoStart({ place: 'reader', small: true, liveBuilt: true, noClip: true }).offers, []);
+  const none = { ...fresh, broken: ['clip' as const] };
+  assert.equal(run(none, { type: 'ask', version: 'clip' }).showing, 'still');
+  assert.equal(run(none, { type: 'ask', version: 'live' }, { type: 'failed', version: 'live' }).showing, 'still');
 });
 
 test('the stage plays the clip unless the writer chose another version', () => {
@@ -70,4 +78,20 @@ test('reads ready, failed and deck keys, and nothing else', () => {
   for (const junk of [null, 'ready', {}, { type: 'ready' }, { ski: 1, type: 'key', key: 'a' }, { ski: 1, type: 'key' }, { ski: 1, type: 'no' }]) {
     assert.equal(readMessage(junk), null);
   }
+});
+
+test('a piece gets its width from the height there is, unless it is wide', () => {
+  for (const [width, height] of [[412, 915], [412, 640], [400, 268], [180, 88]]) assert.equal(fitsByHeight({ width, height }, true), true, `${width} x ${height}`);
+  for (const [width, height] of [[1280, 616], [608, 252]]) assert.equal(fitsByHeight({ width, height }, true), false, `${width} x ${height}`);
+  // A reader scrolls, so only a tall one is made smaller there.
+  assert.equal(fitsByHeight({ width: 400, height: 268 }, false), false);
+  assert.equal(fitsByHeight({ width: 412, height: 915 }, false), true);
+});
+
+test('a piece says where its live build is, and nothing can point outside the folder', () => {
+  assert.equal(liveFolder({}), '_app');
+  assert.equal(liveFolder({ live: '_live/bakery-shared' }), '_live/bakery-shared');
+  assert.equal(liveFolder({ interactive: { available: false, reason: 'Android-only project' } }), null);
+  assert.equal(liveFolder({ live: '_live/x', interactive: { available: true } }), '_live/x');
+  for (const live of ['../x', '/x', 'https://example.com', '_live/../../x', 'a//b', '']) assert.equal(liveFolder({ live }), null, live);
 });

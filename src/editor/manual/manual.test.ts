@@ -7,6 +7,7 @@ import { commandsWith } from '../../format/lineRules';
 import { SHORTCUTS } from '../../talk/keys';
 import { cues as sunguch } from '../../../themes/alpenglow/cues';
 import { manualText } from '../../../cli/bundle.mjs';
+import { COMMANDS as CLI_COMMANDS, OPTIONS } from '../../../cli/help.mjs';
 import { ADDS } from '../choices';
 import { EDITOR_KEYS } from '../keys';
 import { COMMANDS, EMPTY, listFor } from './lists';
@@ -51,17 +52,16 @@ test('no command, key, chart or thing to add is missing', () => {
 });
 
 test('every command to type and everything that goes with it is explained', () => {
-  const help = readFileSync(new URL('../../../cli/ski.mjs', import.meta.url), 'utf8').match(/const HELP = `([\s\S]*?)`;/)![1];
   const text = wordsOf(page('commands'));
-  const commands = [...help.matchAll(/^ski ([\w-]+)/gm)].map(([, name]) => name);
-  const flags = [...help.matchAll(/^ {2}(--[\w-]+)/gm)].map(([, name]) => name);
+  const commands = CLI_COMMANDS.map(({ name }) => name);
+  const flags = Object.keys(OPTIONS).map((name) => `--${name}`);
   assert.ok(commands.length >= 4 && flags.length >= 6);
   for (const name of commands) assert.ok(text.includes(`\`ski ${name}`), name);
   for (const name of flags) assert.ok(text.includes(`\`${name}`), name);
 });
 
 test('every name it gives to a button is on a button', () => {
-  const files = ['Editor.tsx', 'Versions.tsx', 'choices.ts', 'controls.tsx', 'talk/TalkView.tsx', 'talk/cards.tsx', 'talk/SlideList.tsx', 'talk/TimePanel.tsx', 'talk/OfflineCopy.tsx', 'talk/PresentHere.tsx', 'talk/StandingBox.tsx', '../talk/TalkPresenter.tsx', '../talk/Whiteboard.tsx'];
+  const files = ['Editor.tsx', 'Versions.tsx', 'choices.ts', 'controls.tsx', 'talk/TalkView.tsx', 'talk/cards.tsx', 'talk/SlideList.tsx', 'talk/TimePanel.tsx', 'talk/OfflineCopy.tsx', 'talk/PresentHere.tsx', 'talk/StandingBox.tsx', 'talk/TransitionBox.tsx', '../talk/TalkPresenter.tsx', '../talk/Whiteboard.tsx'];
   const code = files.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).join('\n');
   const named = [...source.matchAll(/[Pp]ress(?:ed)? (?:\*\*Help\*\*, or )?\*\*([^*]+)\*\*/g)].map(([, name]) => name.replace(/^\+ /, '').replace(/^Slides: light$/, 'Slides: '));
   assert.ok(named.length > 15);

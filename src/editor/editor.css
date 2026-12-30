@@ -130,6 +130,8 @@
 .ski-chart-card td .ski-field { width: 5.5rem; }
 .ski-chart-card thead th { position: relative; }
 .ski-edit .ski-chart-card thead .ski-icon { min-height: 1.25rem; }
+.ski-coming > header { flex-wrap: wrap; }
+.ski-edit .ski-coming select { max-width: 15rem; }
 .ski-standing > header { flex-wrap: wrap; }
 .ski-standing-one, .ski-standing-words { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 .ski-standing-step { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--ski-line); }

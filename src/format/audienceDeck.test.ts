@@ -74,8 +74,9 @@ test('a comment that never closes hides the rest, as it does on the slide', () =
 });
 
 test('demos are clips, unless the writer chose the still', () => {
-  const { deck } = audienceDeck(':: demo a live\n:: demo a still\n:: demo a');
+  const { deck } = audienceDeck(':: demo a live iphone-17\n:: demo a still\n:: demo a');
   assert.deepEqual(deck.scenes[0].beats[0].blocks.map((block) => block.kind === 'demo' && block.show), ['clip', 'still', 'clip']);
+  assert.deepEqual(deck.scenes[0].beats[0].blocks[0], { kind: 'demo', name: 'a', show: 'clip', frame: 'iphone-17' });
 });
 
 test('an unknown command stops the talk, because it may have been ":: say"', () => {
@@ -116,4 +117,10 @@ test('a step stays when a bubble comes or goes, and leaves when only a hidden po
   assert.deepEqual(steps(':: scene A\nHi\n:: beat\n:: line Hello\n:: beat\n:: say SECRET\n:: beat\n:: say SECRET'), [3]);
   assert.deepEqual(steps(':: mascot off\n:: scene A\nHi\n:: beat\n:: pose run\n:: beat\n:: line Hello'), [1]);
   assert.deepEqual(steps(':: scene\n:: line Hello'), [1], 'a mascot alone, talking');
+});
+
+test('a transition goes along, because the audience sees it', () => {
+  const { deck } = audienceDeck(':: transition fade\n:: scene A\nHi\n:: scene B\n:: transition none\nHo');
+  assert.deepEqual(deck.scenes.map(({ transition }) => transition), ['fade', undefined]);
+  assert.equal('transition' in deck.scenes[1], false);
 });

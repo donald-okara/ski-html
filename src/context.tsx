@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import type { DemoVersion, ParsedDeck } from './format/types';
+import type { DemoFrame, DemoVersion, ParsedDeck } from './format/types';
 import { charactersIn, marksOf, plain, withSomeone, type Character, type CharacterChoice, type Theme, type ThemeChoice } from './theme';
 
 /** Interactive demos a deck can use with ":: demo name". Names are lower case, with dashes. */
@@ -10,6 +10,8 @@ export interface DemoProps {
   shown?: boolean;
   /** The version a writer asked for. Only Compose pieces have versions. */
   show?: DemoVersion;
+  /** The phone a writer asked for, or "no-frame". Only for Compose pieces. */
+  frame?: DemoFrame;
 }
 export type DemoRegistry = Record<string, React.ComponentType<DemoProps>>;
 

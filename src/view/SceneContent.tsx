@@ -1,6 +1,7 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useContext } from 'react';
 import type { Beat, Block, Scene } from '../format/types';
 import { splitCode } from './CodeBlock';
+import { Carried, Carry } from './Carried';
 import { Markdown } from './Markdown';
 import { useSki } from '../context';
 import { Chart } from './Chart';
@@ -14,16 +15,17 @@ const QrCode = lazy(() => import('./QrCode'));
 
 const NAMES = { chart: 'chart', demo: 'demo', qr: 'QR code' };
 
-const Missing: React.FC<{ what: keyof typeof NAMES; message?: string }> = ({ what, message }) => (
+export const Missing: React.FC<{ what: keyof typeof NAMES; message?: string }> = ({ what, message }) => (
   <div className="ski-missing">
     This {NAMES[what]} can’t be shown.{message && <span> {message}</span>}
   </div>
 );
 
-export const Blocks: React.FC<{ blocks: Block[]; stage?: boolean; showProblems?: boolean; shown?: boolean }> = ({
-  blocks, stage = false, showProblems = false, shown = true,
+export const Blocks: React.FC<{ blocks: Block[]; stage?: boolean; showProblems?: boolean; shown?: boolean; beat?: number }> = ({
+  blocks, stage = false, showProblems = false, shown = true, beat = 0,
 }) => {
   const { demos, theme } = useSki();
+  const carried = useContext(Carried);
   const Box = theme.parts?.Box;
   return (
   <>
@@ -37,10 +39,12 @@ export const Blocks: React.FC<{ blocks: Block[]; stage?: boolean; showProblems?:
       if (block.kind === 'broken') return <Missing key={i} what={block.what} message={showProblems ? block.message : undefined} />;
       const Demo = Object.hasOwn(demos, block.name) ? demos[block.name] : undefined;
       if (!Demo) return <Missing key={i} what="demo" message={showProblems ? `There is no demo called “${block.name}”.` : undefined} />;
+      const home = carried?.get(`${beat}-${i}`);
+      if (home) return <div key={i} data-no-advance className="ski-demo" data-demo={block.name}><Carry home={home} /></div>;
       return (
         <Safely key={i} instead={<Missing what="demo" />}>
           <Suspense fallback={null}>
-            <div data-no-advance className="ski-demo"><Demo stage={stage} show={block.show} shown={shown} /></div>
+            <div data-no-advance className="ski-demo"><Demo stage={stage} show={block.show} frame={block.frame} shown={shown} /></div>
           </Suspense>
         </Safely>
       );
@@ -72,7 +76,7 @@ export const SceneContent: React.FC<SceneContentProps> = ({ scene, beatIndex, st
           style={shown ? undefined : { visibility: 'hidden' }}
           inert={!shown}
         >
-          <Blocks blocks={beat.blocks} stage={stage} showProblems={showProblems} shown={shown} />
+          <Blocks blocks={beat.blocks} stage={stage} showProblems={showProblems} shown={shown} beat={i} />
         </div>
       );
     })}

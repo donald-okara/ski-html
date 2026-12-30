@@ -67,7 +67,7 @@ Five minutes, one bowl.
 - `:: scene Title` starts a slide. `:: beat` adds to it on the next press. Never copy a slide to show one more line.
 - `:: say` starts the notes of that step. Everything after it is a note, until the next `:: beat` or `:: scene`. So the notes come last.
 - `:: time 10` above the first slide is the length in minutes.
-- Leave out `:: pose`, `:: theme` and other lines nobody asked for.
+- Leave out `:: pose`, `:: theme`, `:: transition` and other lines nobody asked for.
 
 What makes it good:
 

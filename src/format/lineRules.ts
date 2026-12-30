@@ -9,7 +9,7 @@ export const UNKNOWN = /^ {0,3}::\s+(\S+)/;
 export const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([^`]*)$/;
 
 /** Every command, with the theme's words. */
-export const commandsWith = (cues: Cues = {}) => ['scene', 'beat', 'say', ...Object.keys(cues), 'demo', 'time', 'qr', 'theme', 'character', 'mascot', 'hide', 'line'];
+export const commandsWith = (cues: Cues = {}) => ['scene', 'beat', 'say', ...Object.keys(cues), 'demo', 'time', 'qr', 'theme', 'character', 'mascot', 'hide', 'line', 'transition'];
 export const knownCommand = (commands: string[]) => new RegExp(`^ {0,3}::\\s*(${commands.join('|')})\\b\\s*(.*)$`, 'i');
 
 /** The line that closes the code block opened at `start`, or `lines.length` when nothing does. */

@@ -2,6 +2,7 @@ import { deckSteps } from '../../deck/steps';
 import type { ParsedDeck } from '../../format';
 import type { Step } from '../../deck/steps';
 import { begin, save } from '../../talk/talkState';
+import { introduce } from '../../talk/useOtherWindow';
 import { store } from '../../talk/useTalk';
 import type { EditorApi } from '../api';
 
@@ -35,6 +36,7 @@ export const makePresent = (api: EditorApi) => {
       last = now;
       const index = step ? deckSteps(deck).findIndex((one) => one.scene === step.scene && one.beat === step.beat) : 0;
       store(`ski-talk:${id}`, save({ ...begin, index: Math.max(0, index), dark: { ...begin.dark, slides: dark } }, Date.now()));
+      introduce(mine, old);
       if (old && !old.closed) {
         old.name = `ski-slides-${id}`;
         old.location.replace('/?slides');

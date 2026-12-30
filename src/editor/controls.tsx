@@ -89,10 +89,10 @@ export const Choice: React.FC<{ label: string; value: string; options: { value: 
 };
 
 /** Two or three choices, all in sight. */
-export const Pick: React.FC<{ label: string; value: string; options: { value: string; label: string }[]; onChoose: (value: string) => void }> = ({ label, value, options, onChoose }) => (
+export const Pick: React.FC<{ label: string; value: string; options: { value: string; label: string; disabled?: boolean }[]; onChoose: (value: string) => void }> = ({ label, value, options, onChoose }) => (
   <div className="ski-pick" role="group" aria-label={label}>
     {options.map((option) => (
-      <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChoose(option.value)}>{option.label}</button>
+      <button key={option.value} type="button" aria-pressed={option.value === value} disabled={option.disabled} onClick={() => onChoose(option.value)}>{option.label}</button>
     ))}
   </div>
 );

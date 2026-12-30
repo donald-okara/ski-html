@@ -24,9 +24,10 @@ const random = (seed: number) => () => {
 };
 
 const LINES = [
-  ':: scene One', '::scene Two', ':: scene', '   :: scene   Three  ', ':: beat', ':: beat', ':: beat extra', ':: say', ':: say', ':: say Hello there', ':: time 2', ':: time 1:30', ':: time soon', ':: time',
-  ':: mood loud', ':: mood none', ':: mood odd', ':: hat top', ':: theme day', ':: theme night', ':: theme fog', ':: theme', ':: character off', ':: character', ':: mascot on', ':: mascot off', ':: mascot', ':: hide mascots', ':: line Hello', ':: line', ':: moon new', ':: demo list', ':: demo list live', ':: demo', ':: qr example.com', ':: qr', ':: voice a.m4a', '::std is C++', '\\:: scene no', '    :: scene no',
+  ':: scene One', '::scene Two', ':: scene', '   :: scene   Three  ', ':: beat', ':: beat', ':: beat extra', ':: say', ':: say', ':: say Hello there', ':: time 2', ':: time 1:30', ':: time soon', ':: transition fade',
+  ':: mood loud', ':: mood none', ':: mood odd', ':: hat top', ':: theme day', ':: theme night', ':: theme fog', ':: theme', ':: character off', ':: character', ':: mascot on', ':: mascot off', ':: transition spin', ':: hide mascots', ':: line Hello', ':: line', ':: moon new', ':: demo list', ':: demo list live', ':: demo', ':: qr example.com', ':: qr', ':: voice a.m4a', '::std is C++', '\\:: scene no', '    :: scene no',
   '```', '```', '```', '```kotlin', '~~~', '````', '```chart', '```chart\ntype: bar\nBefore: 1\n```', '```chart\nnonsense\n```', '  ```\n  indented\n  ```', '```js\nlet a;\n```',
+  ':: say\nHello\n```\nval x', ':: say\nHello\n```chart\nBefore: 1\n```\n```js\nlet a;\n```',
   '', '', '', '', 'Hello **there**', '- one', '- two', '![A](images/a.png)', '![](b.png) and words', '# Big', '> quote', '| a | b |\n| - | - |', '<div>', '[ref]: x.png', '\t', '  ',
 ];
 

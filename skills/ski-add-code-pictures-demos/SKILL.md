@@ -88,4 +88,6 @@ ski pictures my-talk --slide 3
 
 Look at the picture if you can: is everything readable and nothing cut off? Then delete the folder of pictures.
 
+If they want the same demo, picture or title to move from one slide to the next, put it on both and write `:: transition morph` in the second, below its `:: scene`. The other names are `fade`, `slide` and `none`. Above the first slide, the line counts for all of them. Add one only when they ask: see `ski manual transitions`.
+
 For more: `ski manual code`, `ski manual pictures`, `ski manual qr-codes`, `ski manual demos`. If the `ski` command isn't found, look for `node_modules/.bin/ski`, or run `node cli/ski.mjs` in a copy of the Ski repository. If there is neither, say so. Install nothing without asking.

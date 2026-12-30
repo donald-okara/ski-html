@@ -1,5 +1,6 @@
 // Works in a browser too: a site can build the same folder for a download.
 import { marked } from 'marked';
+import { readDemo } from '../src/format/demoLine.mjs';
 export { LANGUAGES, languagesIn } from '../src/format/code/languages.mjs';
 export { titleOf } from '../src/format/settings.mjs';
 
@@ -72,7 +73,7 @@ export const movePictures = (text, moved) =>
   [...moved].sort(([a], [b]) => b.length - a.length).reduce((all, [from, to]) => all.split(from).join(to), text);
 
 /** Names used by ":: demo name". @param {string} text */
-export const demosIn = (text) => [...new Set([...text.matchAll(/^ {0,3}::\s*demo\s+(.+?)(?:\s+(?:live|clip|still))?\s*$/gim)].map((m) => m[1].toLowerCase()))];
+export const demosIn = (text) => [...new Set([...text.matchAll(/^ {0,3}::\s*demo\s+(.+?)\s*$/gim)].map((m) => readDemo(m[1]).name))];
 
 /** @param {string} title */
 export const fileName = (title) =>

@@ -42,6 +42,8 @@ Their window has the notes and a clock. The other window is for the audience. It
 | `S`, `[`, `]` | Pause the clock, one minute less, one minute more |
 | `C` | Every key |
 
+If a slide has a live demo, the speaker can use it from their own window: tap, drag and type on it there, and it happens on the slides, with a small dot where they press. `Esc` gives the keyboard back to the talk. Suggest trying each one once.
+
 Practise once with the clock, aloud and standing. Then write down which slide you were on at half time.
 
 You can offer to listen: the speaker types or pastes what they said, and you say what was unclear, which question a listener would ask, and where it got long. Ask short questions that a real listener might ask. Don't write answers with facts you don't have.

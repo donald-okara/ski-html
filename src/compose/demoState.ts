@@ -13,15 +13,29 @@ interface Setting {
   small: boolean;
   /** The live build is too big for git, so a site may not have it. */
   liveBuilt: boolean;
+  /** Only a still was exported, or a still and the live build. */
+  noClip?: boolean;
 }
 
 /** What shows first, and what a reader can press for. */
-export const demoStart = ({ place, show, small, liveBuilt }: Setting): { start: DemoVersion; offers: DemoVersion[] } => {
+export const demoStart = ({ place, show, small, liveBuilt, noClip = false }: Setting): { start: DemoVersion; offers: DemoVersion[] } => {
   if (place === 'preview') return { start: 'still', offers: [] };
   if (place === 'stage') return { start: show ?? 'clip', offers: [] };
   if (show === 'still') return { start: 'still', offers: [] };
-  return { start: 'still', offers: show === 'clip' || small || !liveBuilt ? ['clip'] : ['live', 'clip'] };
+  const offers: DemoVersion[] = show === 'clip' || small || !liveBuilt ? ['clip'] : ['live', 'clip'];
+  return { start: 'still', offers: offers.filter((one) => one !== 'clip' || !noClip) };
 };
+
+/**
+ * On a slide, a piece that isn't wide, or is only a part of a phone, gets its width from the height there is. At
+ * full width a phone would run off the top and the bottom. For a reader only a tall
+ * one does. How high is in ski.css: --ski-demo-height.
+ */
+export const fitsByHeight = ({ width, height }: { width: number; height: number }, stage: boolean) => (stage ? width < height * 2 || width < 480 : width < height);
+
+/** Where the live build of a piece is, inside the folder of the pieces, or null when it has none. Before the Gradle plugin all pieces shared "_app". */
+export const liveFolder = ({ live = '_app', interactive }: { live?: string; interactive?: { available: boolean; reason?: string } }): string | null =>
+  interactive?.available === false || !/^[\w-]+(\/[\w-]+)*$/.test(live) ? null : live;
 
 export interface DemoState {
   showing: DemoVersion;

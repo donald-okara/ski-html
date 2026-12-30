@@ -41,6 +41,27 @@ test('a good talk has nothing to fix, and an empty one says how to start', async
   assert.match((await checkTalk(talk('empty', ''))).problems[0].message, /no slides yet/);
 });
 
+test('says when a demo is asked to be live and can\'t be', async () => {
+  const piece = (name: string, interactive: object) => ({ [`artifacts/${name}/artifact.json`]: JSON.stringify({ name, title: name, alt: name, width: 1, height: 1, interactive }) });
+  const report = await checkTalk(talk('live', ':: scene A\n:: demo a live iphone-17\n:: demo b live\n:: demo a\n:: say\nHi\n', {
+    ...piece('a', { available: false, reason: 'Android-only project.' }), ...piece('b', { available: true }),
+  }));
+  assert.deepEqual([report.problems, report.looks.map(({ message }) => message)], [[], ['Slide 1, "A": the demo "a" can\'t be live, so its clip plays: Android-only project.']]);
+});
+
+test('says when a demo has no clip, unless nobody wanted one', async () => {
+  const piece = (name: string, video: object, more = {}) => ({ [`artifacts/${name}/artifact.json`]: JSON.stringify({ name, title: name, alt: name, width: 1, height: 1, video, ...more }) });
+  const none = { available: false, chosen: false, reason: 'Not chosen in the export' };
+  const report = await checkTalk(talk('still', ':: scene A\n:: demo a\n:: demo a clip\n:: demo b\n:: demo c live\n:: demo d\n:: say\nHi\n', {
+    ...piece('a', none), ...piece('b', { available: false, chosen: true, reason: 'ffmpeg was not found during the export' }), ...piece('c', none, { interactive: none }), ...piece('d', { available: true }),
+  }));
+  assert.deepEqual(report.looks.map(({ line, message }) => [line, message]), [
+    [1, 'Slide 1, "A": the demo "a" has no clip, so its still shows: Not chosen in the export.'],
+    [1, 'Slide 1, "A": the demo "b" has no clip, so its still shows: ffmpeg was not found during the export.'],
+    [1, 'Slide 1, "A": the demo "c" can\'t be live, so its still shows: Not chosen in the export.'],
+  ]);
+});
+
 const SECRET = 'nobody in the room may read this';
 
 test('the page behind the pictures holds no notes at all', async () => {

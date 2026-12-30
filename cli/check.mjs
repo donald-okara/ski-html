@@ -3,6 +3,7 @@ import { picturesIn } from './page.mjs';
 import { runLocked } from './run.mjs';
 import { fileIn } from './serve.mjs';
 import { Oops } from './talk.mjs';
+import { PLAIN } from './terminal.mjs';
 
 /** @typedef {import('../src/check/start').TalkReport} TalkReport */
 
@@ -26,11 +27,14 @@ const decoded = (/** @type {string} */ address) => {
 /** Everything about a talk that can be known without looking at it. @param {import('./talk.mjs').Talk} talk @returns {Promise<TalkReport & { title: string }>} */
 export const checkTalk = async (talk) => {
   const { text, title } = talk.read();
-  const pieces = talk.pieces().map(({ name }) => name);
+  const all = talk.pieces();
+  const pieces = all.map(({ name }) => name);
+  const notLive = Object.fromEntries(all.filter(({ interactive }) => interactive?.available === false).map(({ name, interactive }) => [name, String(interactive.reason ?? '')]));
+  const noClip = Object.fromEntries(all.filter(({ video }) => video?.available === false).map(({ name, video }) => [name, { chosen: video.chosen !== false, reason: String(video.reason ?? '') }]));
   // Without its own demos there is no list to compare with, only the exported ones.
   const known = `[...(parts.demos ?? []), ...given.pieces]`;
   /** @type {TalkReport} */
-  const report = await ask(talk, `check.checkTalk(given.text, { ...parts, demos: ${known} })`, { text, pieces });
+  const report = await ask(talk, `check.checkTalk(given.text, { ...parts, demos: ${known}, notLive: given.notLive, noClip: given.noClip })`, { text, pieces, notLive, noClip });
   const lines = text.split(/\r\n?|\n/);
   const lineOf = (/** @type {string} */ part) => Math.max(0, lines.findIndex((line) => line.includes(part))) + 1;
   for (const address of picturesIn(text)) {
@@ -51,13 +55,18 @@ const minutes = (/** @type {number} */ seconds) => {
 };
 const count = (/** @type {number} */ n, /** @type {string} */ one) => `${n} ${n === 1 ? one : `${one}s`}`;
 
-/** The report in words. @param {Awaited<ReturnType<typeof checkTalk>>} report */
-export const checkText = ({ title, problems, looks, slides, steps, time, said }) => [
-  title,
-  `${count(slides, 'slide')}, ${count(steps, 'step')}. ${time ? `Planned: ${minutes(time)}.` : 'No length yet: write ":: time 20" above the first scene.'}${said ? ` Reading the notes aloud takes about ${minutes((said / WORDS_A_MINUTE) * 60)}.` : ''}`,
-  ...(problems.length ? ['', 'To fix', ...problems.map(({ line, message }) => `  line ${line}  ${message}`)] : []),
-  ...(looks.length ? ['', 'Worth a look', ...looks.map(({ line, message }) => `  line ${line}  ${message}`)] : []),
-  '',
-  problems.length ? `${count(problems.length, 'thing')} to fix.` : 'Nothing to fix.',
-].join('\n');
+/** How long a talk is, in a few words. @param {{ slides: number, time?: number }} report */
+export const sizeText = ({ slides, time }) => `${count(slides, 'slide')}${time ? `, ${minutes(time)}` : ''}`;
 
+/** The report in words. @param {Awaited<ReturnType<typeof checkTalk>>} report @param {import('./terminal.mjs').Paint} [paint] */
+export const checkText = ({ title, problems, looks, slides, steps, time, said }, paint = PLAIN) => {
+  const list = (/** @type {{ line: number, message: string }[]} */ all) => all.map(({ line, message }) => `  ${paint.name(`line ${line}`)}  ${message}`);
+  return [
+    paint.title(title),
+    paint.soft(`${count(slides, 'slide')}, ${count(steps, 'step')}. ${time ? `Planned: ${minutes(time)}.` : 'No length yet: write ":: time 20" above the first scene.'}${said ? ` Reading the notes aloud takes about ${minutes((said / WORDS_A_MINUTE) * 60)}.` : ''}`),
+    ...(problems.length ? ['', paint.head('To fix'), ...list(problems)] : []),
+    ...(looks.length ? ['', paint.head('Worth a look'), ...list(looks)] : []),
+    '',
+    problems.length ? paint.head(`${count(problems.length, 'thing')} to fix.`) : paint.good(`${paint.on ? '✓ ' : ''}Nothing to fix.`),
+  ].join('\n');
+};

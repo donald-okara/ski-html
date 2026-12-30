@@ -33,7 +33,7 @@ const shown = (block: Block): Block[] => {
     }
     case 'chart': return [{ kind: 'chart', chart: block.chart }];
     // A clip is the same for everyone, and starts at once.
-    case 'demo': return [{ kind: 'demo', name: block.name, show: block.show === 'still' ? 'still' : 'clip' }];
+    case 'demo': return [{ kind: 'demo', name: block.name, show: block.show === 'still' ? 'still' : 'clip', ...(block.frame && { frame: block.frame }) }];
     case 'qr': return [{ kind: 'qr', text: block.text }];
     // Its message is for the writer and can repeat a line of the text.
     case 'broken': return [];
@@ -70,7 +70,7 @@ export const audienceDeck = (source: string, options: ParseOptions = {}): Audien
   };
 
   const shownScenes = scenes.flatMap((scene): Scene[] => {
-    const { title, slug, standing } = scene;
+    const { title, slug, standing, transition } = scene;
     const beats: Beat[] = [];
     for (const from of scene.beats) {
       const says = saysIn(scene, from);
@@ -92,7 +92,7 @@ export const audienceDeck = (source: string, options: ParseOptions = {}): Audien
     const here = standing?.map(({ id, side }) => ({ id, side }));
     const ids = here ? here.map(({ id }) => id) : usual === undefined ? [] : [usual];
     for (const id of ids) if (scene.beats.some(({ each, cues }) => seen(id, each?.[id] ?? cues))) people.add(id);
-    return [{ title, slug, beats, line: 0, ...(here && { standing: here }) }];
+    return [{ title, slug, beats, line: 0, ...(here && { standing: here }), ...(transition && { transition }) }];
   });
   // The page needs to know whom to have ready, beside the usual one.
   const others = [...people].filter((id) => id !== usual);

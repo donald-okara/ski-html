@@ -387,6 +387,10 @@ ski pictures my-talk --dark --out my-talk-dark
 
 Everything a theme can hold is in [the reference](REFERENCE.md#themes).
 
+### When one slide goes into the next
+
+[Transitions](MANUAL.md#transitions) belong to the talk, and a theme can't change them. They work with any theme. While one runs, the drawing at the edge stays, the drawing of the title fades, and an animation you gave to new things on a slide is skipped, so nothing moves twice.
+
 ## Who stands there
 
 A theme has a usual mascot, or none. A talk can always choose for itself, and a new talk starts without one on its slides.

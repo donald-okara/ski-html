@@ -21,7 +21,7 @@ try {
   say(`${file} installs in an empty folder`);
 
   const ski = (...args) => run(process.execPath, [join(home, 'node_modules/ski-html/dist/cli/ski.mjs'), ...args]);
-  if (/^ski new/m.test(ski('--help'))) {
+  if (/^ *ski new/m.test(ski('--help'))) {
     ski('new', 'my-talk');
     assert.ok(existsSync(join(home, 'my-talk/talk.md')));
     say('ski new makes a talk');

@@ -1,7 +1,7 @@
 import type { Cues } from '../../format';
 import { SHORTCUTS, type TalkWindow } from '../../talk/keys';
 import { LANGUAGES } from '../../format/code/languages.mjs';
-import { CHARTS, VERSIONS } from '../choices';
+import { CHARTS, FRAMES, TRANSITIONS, VERSIONS } from '../choices';
 import { EDITOR_KEYS } from '../keys';
 
 // The parts of the manual that come from the product itself, so a new key,
@@ -20,13 +20,14 @@ export const COMMANDS: Record<string, { write: string; says: string }> = {
   scene: { write: ':: scene Title', says: 'Starts a slide' },
   beat: { write: ':: beat', says: 'Starts a step. What follows shows on the next press' },
   say: { write: ':: say', says: 'Starts your notes for this step' },
-  demo: { write: ':: demo name', says: 'Shows a demo. Add live or still after the name for that version' },
+  demo: { write: ':: demo name', says: 'Shows a demo. Add live or still after the name for that version, and a phone such as iphone-17, or no-frame' },
   qr: { write: ':: qr address', says: 'Shows a QR code' },
   time: { write: ':: time 20', says: 'Above the first slide, how long the talk is. In a slide, how long that slide takes' },
   theme: { write: ':: theme name', says: 'Above the first slide, how every slide looks' },
   character: { write: ':: character sunguch', says: 'Above the first slide, who the mascot usually is. In a slide, who it is there. Add left or right for the side, and a comma between two names' },
   mascot: { write: ':: mascot off', says: 'In a slide, on or off for that slide. Above the first slide, what every other slide does' },
   hide: { write: ':: hide mascots', says: 'Above the first slide, hides them on every slide and keeps your choices' },
+  transition: { write: ':: transition fade', says: 'How a slide comes in: none, fade, slide or morph. Above the first slide, for every slide. In a slide, for that one' },
   line: { write: ':: line Hello', says: 'What the mascot says in this step. With two, start with a name, like :: line sunguch: Hello' },
 };
 
@@ -42,6 +43,8 @@ export const listFor = (name: string, { cues = {}, mac = false }: { cues?: Cues;
     case 'languages': return LANGUAGES.map(({ id, name, also }) => ({ name, code: id, says: also.length ? `Also ${also.join(', ')}` : '' }));
     case 'charts': return CHARTS.map(({ label, says }) => ({ name: label, says }));
     case 'demos': return VERSIONS.map(({ label, says }) => ({ name: label, says }));
+    case 'transitions': return TRANSITIONS.map(({ label, says }) => ({ name: label, says }));
+    case 'phones': return FRAMES.map(({ value, label }) => ({ name: label, code: value, says: '' }));
     case 'editor keys': return EDITOR_KEYS.map(({ keys, does, inList }) => ({ keys: keys.map((key) => press(key, mac)), says: `${does}${inList ? '. In the list of slides' : ''}` }));
     case 'talk keys': return talkKeys();
     case 'presenter keys': return talkKeys('presenter');

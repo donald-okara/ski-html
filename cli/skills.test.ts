@@ -8,6 +8,7 @@ import { parseDeck } from '../src/format';
 import { readManual } from '../src/editor/manual/read';
 import { cues } from '../themes/alpenglow/cues';
 import { manualText } from './bundle.mjs';
+import { commandNamed, OPTIONS } from './help.mjs';
 import { addedText, addSkills, allSkills, PLACES, skillsText } from './skills.mjs';
 
 const ski = fileURLToPath(new URL('../', import.meta.url));
@@ -18,7 +19,6 @@ const project = (name: string) => {
   return join(home, name);
 };
 const all = allSkills();
-const help = readFileSync(join(ski, 'cli/ski.mjs'), 'utf8').match(/const HELP = `([\s\S]*?)`;/)![1];
 const pages = readManual(manualText()).flatMap((part) => part.pages.map((page) => page.id));
 
 test('every skill keeps to the open format, and is one readable file', () => {
@@ -46,9 +46,9 @@ test('skills only name commands, flags, pages and skills that exist', () => {
     assert.ok(typed.length > 1, name);
     for (const line of typed) {
       const [, command, page] = line.split(' ');
-      assert.match(help, new RegExp(`^ski ${command}\\b`, 'm'), `${name}: ${line}`);
+      assert.ok(commandNamed(command), `${name}: ${line}`);
       if (command === 'manual' && page && !page.startsWith('<')) assert.ok(pages.includes(page), `${name}: ${line}`);
-      for (const [flag] of line.matchAll(/--[\w-]+/g)) assert.ok(help.includes(`  ${flag} `), `${name}: ${line}`);
+      for (const [flag] of line.matchAll(/--[\w-]+/g)) assert.ok(flag.slice(2) in OPTIONS, `${name}: ${line}`);
     }
     for (const [, other] of text.matchAll(/\bskill (ski-[\w-]+)/g)) assert.ok(all.some((one) => one.name === other), `${name}: ${other}`);
     assert.doesNotMatch(text, /curl|npm (i|install|publish)|git (push|commit)|\bsudo\b|allowed-tools/, name);

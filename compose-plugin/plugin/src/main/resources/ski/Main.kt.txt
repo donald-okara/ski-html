@@ -1,0 +1,79 @@
+@file:Suppress("all")
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class, androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.ui.InternalComposeUiApi::class)
+
+package ski.generated
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalPlatformWindowInsets
+import androidx.compose.ui.platform.PlatformInsets
+import androidx.compose.ui.platform.PlatformWindowInsets
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.window.ComposeViewport
+
+// Written by the Ski plugin for the live version of the demos. bridge.js puts these on the page.
+
+@JsFun("() => globalThis.skiReady()")
+private external fun ready()
+
+@JsFun("() => globalThis.skiName")
+private external fun wantedDemo(): String
+
+@JsFun("() => globalThis.skiWidth")
+private external fun designedWidth(): Int
+
+@JsFun("() => globalThis.skiFullScreen")
+private external fun isFullScreen(): Boolean
+
+public fun main() {
+    ComposeViewport(viewportContainerId = "piece") { Page { Demo(wantedDemo()) } }
+}
+
+@Composable
+private fun Demo(name: String) {
+    when (name) {
+//DEMOS
+        else -> error("There is no Compose demo called \"$name\".")
+    }
+}
+
+@Composable
+private fun Page(content: @Composable () -> Unit) {
+    val now = LocalDensity.current
+    // Always the designed width, made bigger or smaller, so that every screen shows the same layout.
+    SubcomposeLayout { room ->
+        val scale = room.maxWidth / designedWidth().toFloat()
+        val placed = subcompose(Unit) {
+            val density = Density(scale, now.fontScale)
+            val insets = if (isFullScreen()) PhoneInsets((STATUS_BAR * scale).toInt(), (GESTURE_BAR * scale).toInt()) else PhoneInsets(0, 0)
+            CompositionLocalProvider(LocalDensity provides density, LocalPlatformWindowInsets provides insets, content = content)
+        }.map { it.measure(Constraints.fixed(room.maxWidth, room.maxHeight)) }
+        layout(room.maxWidth, room.maxHeight) { placed.forEach { it.place(0, 0) } }
+    }
+    // Two frames later the demo is on the page and takes input.
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        withFrameNanos { }
+        ready()
+    }
+}
+
+private const val STATUS_BAR = 52
+private const val GESTURE_BAR = 24
+
+private class Edges(override val top: Int = 0, override val bottom: Int = 0) : PlatformInsets {
+    override val left = 0
+    override val right = 0
+}
+
+private class PhoneInsets(status: Int, gesture: Int) : PlatformWindowInsets {
+    override val statusBars = Edges(top = status)
+    override val displayCutout = Edges(top = status)
+    override val navigationBars = Edges(bottom = gesture)
+    override val systemBars = Edges(status, gesture)
+}

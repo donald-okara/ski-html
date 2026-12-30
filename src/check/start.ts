@@ -9,6 +9,10 @@ export interface Parts {
   themes?: { id: string; theme: Theme }[];
   characters?: { id: string; character: Character }[];
   demos?: string[];
+  /** Demos that can't be live, and why. */
+  notLive?: Record<string, string>;
+  /** Demos without a clip, and why. Not `chosen` when the export was asked for stills only. */
+  noClip?: Record<string, { chosen: boolean; reason: string }>;
 }
 
 export interface TalkReport {
@@ -51,6 +55,14 @@ export const checkTalk = (text: string, parts: Parts = {}): TalkReport => {
     const seen = blocks.reduce((sum, block) => sum + (block.kind === 'markdown' ? words(block.text.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '')) : 0), 0);
     if (seen > FULL) look(`${seen} words to read. People can't read that and listen.`);
     for (const block of blocks) {
+      if (block.kind === 'demo') {
+        const { name, show } = block;
+        const why = (reason: string) => (reason ? `: ${reason.replace(/\.$/, '')}` : '');
+        const noClip = parts.noClip && Object.hasOwn(parts.noClip, name) ? parts.noClip[name] : undefined;
+        if (show === 'live' && parts.notLive && Object.hasOwn(parts.notLive, name)) look(`the demo "${name}" can't be live, so its ${noClip ? 'still shows' : 'clip plays'}${why(parts.notLive[name])}.`);
+        // Without a word after the name the clip plays, or the still when that is all somebody wanted.
+        else if (noClip && (show === 'clip' || (!show && noClip.chosen))) look(`the demo "${name}" has no clip, so its still shows${why(noClip.reason)}.`);
+      }
       if (block.kind === 'chart' && !block.chart.note) look('the chart doesn\'t say where its numbers are from. A "note:" line can.');
       if (block.kind !== 'markdown') continue;
       for (const [, , code] of block.text.matchAll(/^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ {0,3}\1/gm)) {

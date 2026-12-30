@@ -39,13 +39,14 @@ Markdown, plus a few lines that start with `::`.
 | `:: scene Title` | Starts a scene |
 | `:: beat` | What follows appears on the next press |
 | `:: say` | Your script, up to the next beat or scene. It goes last. Readers and the stage never show it, but it stays in the text file |
-| `:: demo name` | Shows a component from `demos` |
+| `:: demo name` | Shows a component from `demos`. After the name of a Compose demo you can add `live`, `clip` or `still`, and a phone: `pixel-8`, `galaxy-s26`, `iphone-17`, `pixel-fold` or `no-frame` |
 | `:: qr address` | Shows a QR code. It is drawn on the spot, so it needs no network |
 | `:: theme ski` | Above the first scene, the look of every slide. See [Themes](#themes) |
 | `:: character name` | Above the first scene, who usually stands beside the slides. In a scene, who stands there. See [Mascots on a slide](#mascots-on-a-slide) |
 | `:: mascot on`, `:: mascot off` | In a scene, whether anyone stands there. Above the first scene, what every other scene does |
 | `:: hide mascots` | Above the first scene, hides them on every slide and forgets nothing |
 | `:: line Hello` | What the character says in this step, in a speech bubble |
+| `:: transition fade` | How a scene comes in on the stage: `none`, `fade`, `slide` or `morph`. Above the first scene, for every scene. In a scene, for that one. See [Transitions](#transitions) |
 | `:: time 20` | For talks. Above the first scene, the length of the talk in minutes. Inside a scene (`:: time 2:30`), how long to spend on it |
 
 To show a line that starts with `::`, write `\::`.
@@ -86,6 +87,7 @@ Your browser opens your window, and your window opens the audience's. Drag that 
 - The clock counts down from `:: time` and says how far ahead or behind you are. Scenes without a time share what is left equally. It starts with your first move.
 - Clickers work: Page Up and Page Down always move, even while you type or a demo has the keyboard. `B` and `.` blank the audience's screen.
 - If the theme has both light and dark, your window starts dark and the slides start light. `D` or the look button switches only the window you use it in, with everything in it. The **Slides** button at the top of your window switches the audience's. Reloading and Start again keep both choices.
+- A live Compose demo runs once, on the slides, and your window shows a moving picture of it. Tap, drag, scroll and type on the picture, and it happens in that one demo. The audience sees a small dot where you press. Exports from before this work too. It needs both windows in one browser on one computer.
 - The whiteboard follows the window it is in. Its own light or dark button sets both windows; press it again to follow once more.
 - Edited the text? Reload the window.
 
@@ -101,7 +103,7 @@ A talk folder can have a `talk.json`:
 | `artifacts` | Where the exported Compose demos are, if not in `artifacts/` |
 | `id` | Two copies with the same `id` share a place and a clock |
 
-To share `theme`, `demos` and `artifacts` between all the talks in a project, put them under `"ski"` in its `package.json`. `--theme`, `--demos` and `--artifacts` win over both. Run `ski --help` for the rest.
+To share `theme`, `demos` and `artifacts` between all the talks in a project, put them under `"ski"` in its `package.json`. `--theme`, `--demos` and `--artifacts` win over both. Run `ski help` for the rest, and `ski help present` for one command. In the folder of a talk, `ski present` is enough.
 
 To build a packed talk on a web page, see `fillPage` in `ski-html/page` and `zip` in `ski-html/zip`.
 
@@ -162,7 +164,7 @@ Ways to work on a talk are in `src/editor/views.ts`, and the changes they make t
 
 A demo is a component. It gets `stage`, true on the big stage, and `shown`, false until its step appears.
 
-For a demo built in Compose, use `ComposeDemo`. It plays a clip on the stage, or runs the real app if the writer asks with `:: demo name live`. If the app doesn't work, the clip plays, and if the clip doesn't work, the still shows. [exporter](exporter/README.md) makes all three.
+For a demo built in Compose, use `ComposeDemo`. It plays a clip on the stage, or runs the real app if the writer asks with `:: demo name live`. If the app doesn't work, the clip plays, and if the clip doesn't work, the still shows. The [Gradle plugin](compose-plugin/README.md) makes them from your own app. A full screen has a phone around it, and stands beside the words of its scene. You choose which: a video and a still come by themselves, and live is something you ask for. `artifact.json` says what a demo is: its size, which versions it has and why not the others, and where its live build is, so demos of several apps can share a talk.
 
 ## Ski (classic) and Sunguch
 
@@ -313,6 +315,22 @@ For `ski present` and `ski pack`, list them under `"ski"` in `package.json`. `ch
 "characters": { "fox": { "from": "./fox", "words": ["hat"] } }
 ```
 
+## Transitions
+
+Without a line, a scene is there at once. `:: transition fade` above the first scene changes that for all of them, and in a scene, above its first `:: beat`, for how that one comes in.
+
+| Name | What happens |
+| --- | --- |
+| `none` | Nothing moves |
+| `fade` | One scene fades into the next |
+| `slide` | The next one comes from the right, and from the left when you go back |
+| `morph` | What is on both scenes moves to its new place, and the rest fades: the same demo, picture, title, paragraph, list, chart or code |
+
+- Going back undoes the transition of the later scene. Steps, and jumps to a scene further away, change at once.
+- A key never waits. The new scene is there from the start, and pressing again ends the movement.
+- With `morph`, a live Compose demo keeps running and a clip plays on. A browser without `moveBefore` moves the picture of a live demo, and starts the app again.
+- Only the audience's window (`TalkSlides`, `AudienceWindow`) and `TalkView` have transitions. The presenter's window, the article and the reader change at once, and so does everything for people who ask their computer for less motion.
+
 ## Mascots on a slide
 
 One rule covers these lines: above the first scene a line is about the whole deck, and in a scene it is about that scene. Put it above the scene's first `:: beat`.
@@ -361,20 +379,20 @@ The first Ski was made with Kotlin and Compose Multiplatform. This compares the 
 | --- | --- | --- |
 | Slides | `slide(…) { }` in a `generateDeck` list, each one a composable | `:: scene` in `talk.md` |
 | Steps | `steps` on the slide, with `RevealItem` or `RevealBulletList` | `:: beat` |
-| Moving between slides | Horizontal, vertical, fade or none, for each slide | No choice. A new step comes in with a short move |
+| Moving between slides | Horizontal, vertical, fade or none, for each slide | None, fade, slide or morph, for the whole talk or one scene |
 | Notes | A list of points for each slide | `:: say`, for each step |
 | Timer | One time for the whole talk | One for the whole talk, and one for a scene if you want. It says how far ahead or behind you are |
 | Whiteboard | Typing | Drawing with pens, and typing, on both windows |
 | Code | A viewer for Kotlin, with a focus mode and folded lambdas | Any language, with a file name, a note and lines that stand out |
 | Charts | Bars and columns, stat tiles and a timeline, as composables | Bars, lines and one big number, as text |
 | Look | `AppTheme`, frames and moving backgrounds, in Kotlin | A theme: colours in CSS, and React if you want more |
-| Layout | Panes and boxes to drag and resize, scattered grids, phone frames | One column. Text shrinks to fit. Anything else is a demo |
+| Layout | Panes and boxes to drag and resize, scattered grids, phone frames | One column, with a phone beside it if there is one. Text shrinks to fit. Anything else is a demo |
 | Demos | Part of the slide, so they share its state | A React component, or an exported Compose app |
 | Runs as | A web app and a desktop app, with starting points for Android and iOS | Pages in your browser |
 | To take along | The web build on a host, or a desktop app you build | A folder that opens with a double-click |
 | In your own project | A Compose library on Maven Central | React components on npm |
 
-Two things about Compose demos are different here. A demo runs in a page of its own inside the slide, so it can't change the slide around it. And a copy made with `ski pack` plays the clip, because browsers block the live app there. Exporting needs JDK 21 and a copy of this repository, and ffmpeg for the clip.
+Two things about Compose demos are different here. A demo runs in a page of its own inside the slide, so it can't change the slide around it. And a copy made with `ski pack` plays the clip, because browsers block the live app there. Exporting needs Java 21, and ffmpeg for the clip.
 
 ### Keys that changed
 
@@ -397,7 +415,7 @@ There is no converter, because a slide in Kotlin can be anything. Do it by hand,
 3. Copy the words. Put `:: beat` where a `RevealItem` came in.
 4. Put the `notes` after `:: say`, in the step they belong to.
 5. Write charts again as `chart` blocks, with the same numbers.
-6. For a slide that is really an app, export the composable with [exporter](exporter/README.md), or take a picture of it.
+6. For a slide that is really an app, export the composable with the [Gradle plugin](compose-plugin/README.md), or take a picture of it.
 7. Run `ski check my-talk`, and go through the talk once with `ski present my-talk`.
 
 ### When to stay

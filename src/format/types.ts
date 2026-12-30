@@ -1,3 +1,4 @@
+import type { DemoFrame, DemoVersion } from './demoLine.mjs';
 export interface ChartSeries {
   name: string;
   values: number[];
@@ -17,14 +18,12 @@ export type ChartSpec =
     }
   | { type: 'number'; title: string; unit: string; note: string; value: number };
 
-/** The versions of a Compose piece. Other demos ignore this. */
-export const DEMO_VERSIONS = ['live', 'clip', 'still'] as const;
-export type DemoVersion = (typeof DEMO_VERSIONS)[number];
+export type { DemoFrame, DemoVersion } from './demoLine.mjs';
 
 export type Block =
   | { kind: 'markdown'; text: string }
   | { kind: 'chart'; chart: ChartSpec }
-  | { kind: 'demo'; name: string; show?: DemoVersion }
+  | { kind: 'demo'; name: string; show?: DemoVersion; frame?: DemoFrame }
   /** An address, drawn as a QR code. */
   | { kind: 'qr'; text: string }
   | { kind: 'broken'; what: 'chart' | 'demo' | 'qr'; message: string };
@@ -96,6 +95,9 @@ export interface Beat {
   line: number;
 }
 
+/** How a slide takes the place of the one before it. "none" is left out: the slide is then there at once. */
+export type Transition = 'fade' | 'slide' | 'morph';
+
 export interface Scene {
   title: string;
   slug: string;
@@ -103,6 +105,8 @@ export interface Scene {
   line: number;
   /** Who stands here, when the text says so. Empty for nobody. Without it, the usual character does. */
   standing?: Standing[];
+  /** How this slide comes in, if not at once. */
+  transition?: Transition;
   /** Seconds the speaker plans to spend here, if they said. */
   time?: number;
 }

@@ -1,5 +1,7 @@
 # Compose pieces
 
+**For your own app, use the [Gradle plugin](../compose-plugin/README.md).** It marks composables where they are and copies nothing. This older exporter is a project of its own: you copy a composable into it. It still works, and demos made with it do too.
+
 Exports a Compose demo three ways, so a slide always has something to show: the real app running in a web page, a clip, and a still. Nothing here knows about the site that shows them.
 
 From this folder, with the folder your site serves files from:

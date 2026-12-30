@@ -51,11 +51,11 @@ export const pack = async (talk, page, out, { text: given, online = true, notes 
   }
   const used = demosIn(text);
   const pieces = talk.pieces().filter((piece) => used.includes(piece.name));
-  for (const { name } of pieces) {
+  for (const { name, video } of pieces) {
     const from = talk.artifacts.map((dir) => resolve(dir, name)).find((dir) => existsSync(resolve(dir, 'artifact.json')));
     const to = resolve(out, 'artifacts', name);
     mkdirSync(to, { recursive: true });
-    for (const part of ['artifact.json', 'still.png', 'clip.mp4']) {
+    for (const part of ['artifact.json', 'still.png', ...(video?.available === false ? [] : ['clip.mp4'])]) {
       if (!from || !existsSync(resolve(from, part))) missing.push(`${name}/${part}`);
       else if (resolve(from, part) !== resolve(to, part)) copyFileSync(resolve(from, part), resolve(to, part));
     }

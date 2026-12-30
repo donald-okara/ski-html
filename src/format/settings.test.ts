@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deckPlainText, parseDeck, themeOf, withTheme } from './index';
+import { deckPlainText, parseDeck, themeOf, transitionOf, withTheme, withTransition } from './index';
 import type { Cue } from './types';
 
 const word = (start: string): Cue => ({ start, lasts: 'scene', read: (written) => ({ value: written === 'none' ? null : written }) });
@@ -77,4 +77,44 @@ test('switching changes one line and nothing else', () => {
   assert.equal(themeOf('\uFEFF:: theme day'), 'day');
   // The same words in code are only words.
   assert.equal(withTheme('```\n:: theme day\n```\n:: theme day\n:: scene A', 'night'), '```\n:: theme day\n```\n:: theme night\n:: scene A');
+});
+
+// ------------------------------------------------------------- Transitions
+
+const kinds = (text: string) => parse(text).scenes.map(({ transition }) => transition);
+
+test('a transition above the first scene is for every slide, and a slide can have its own', () => {
+  const text = ':: Transition Fade\n:: scene A\nHi\n:: scene B\n:: transition morph\nHo\n:: scene C\n:: transition none\nHa';
+  assert.deepEqual(kinds(text), ['fade', 'morph', undefined]);
+  assert.deepEqual(parse(text).problems, []);
+});
+
+test('a deck without a transition reads exactly as before', () => {
+  assert.ok(parse(':: scene A\nHi').scenes.every((scene) => !('transition' in scene)));
+  assert.ok(parse(':: transition none\n:: scene A\nHi').scenes.every((scene) => !('transition' in scene)));
+});
+
+test('an unknown transition is explained with its line, and the slide has none', () => {
+  const deck = parse(':: transition fade\n:: scene A\nHi\n:: scene B\n:: transition mroph\nHo');
+  assert.deepEqual(deck.scenes.map(({ transition }) => transition), ['fade', undefined]);
+  assert.deepEqual(deck.problems, [{ line: 5, message: 'There is no transition called "mroph", so this slide has none. Did you mean "morph"? Choose none, fade, slide or morph.' }]);
+  assert.match(parse(':: transition spin\n:: scene A\nHi').problems[0].message, /called "spin", so the talk has none\. Choose none/);
+  assert.deepEqual(kinds(':: transition spin\n:: scene A\nHi'), [undefined]);
+  assert.match(parse(':: scene A\n:: transition\nHi').problems[0].message, /Say which transition/);
+});
+
+test('a transition is for the whole slide, so below a step it is explained and skipped', () => {
+  const deck = parse(':: scene A\nHi\n:: beat\n:: transition fade\nHo');
+  assert.deepEqual(deck.scenes.map(({ transition }) => transition), [undefined]);
+  assert.match(deck.problems[0].message, /above its first ":: beat"/);
+});
+
+test('changing the transition of the talk touches only its own line', () => {
+  const text = ':: theme night\n:: mascot off\n\n:: scene A\n:: transition slide\nHi';
+  const on = withTransition(text, 'fade');
+  assert.equal(on, ':: theme night\n:: mascot off\n:: transition fade\n\n:: scene A\n:: transition slide\nHi');
+  assert.equal(transitionOf(on), 'fade');
+  assert.equal(withTransition(on, 'morph'), on.replace('fade', 'morph'));
+  assert.equal(withTransition(on, null), text);
+  assert.equal(transitionOf(text), undefined);
 });

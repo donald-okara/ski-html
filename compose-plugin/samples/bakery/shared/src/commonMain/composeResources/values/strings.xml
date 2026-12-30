@@ -1,0 +1,8 @@
+<resources>
+    <string name="shop">Morning bakes</string>
+    <string name="note">Note for the baker</string>
+    <string name="order">Order</string>
+    <string name="ordered">See you soon!</string>
+    <string name="fewer">One fewer</string>
+    <string name="more">One more</string>
+</resources>

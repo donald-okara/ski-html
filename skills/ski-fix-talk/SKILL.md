@@ -32,6 +32,7 @@ Find the cause of each thing first. Then change only what it needs, and leave ev
 | Notes show on the slide | `:: say` is missing or misspelt. Fix this one first, and tell the writer |
 | Words of the slide are missing | They come after `:: say`, so they are notes. Move them above it |
 | "… is not a pose", or not a theme | The message lists what there is. Use one of those, or ask |
+| A slide has no transition | `:: transition fade`, `slide` or `morph` goes above the first `:: scene`, or in a slide above its first `:: beat`. A computer set to less motion shows none |
 | A setting does nothing | `:: theme`, `:: time` and `:: hide mascots` go above the first `:: scene` |
 | "There is no picture at …" | Look in the talk's folder for the file. Large and small letters count. If it isn't there, ask. Don't put another picture in its place |
 | A chart shows as text, or a message about a number | A unit or a comma in a number, or no `type`. `ski manual charts` |

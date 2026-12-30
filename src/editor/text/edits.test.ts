@@ -92,6 +92,28 @@ test('nothing typed into a box can break out of it', () => {
   }
 });
 
+test('an open code block in the notes never reaches the slides after it', () => {
+  // A chart isn't notes, so it stays where it is. The new block has to end before it.
+  const text = ':: scene One\n:: say\nHello\n```chart\nBefore: 1\n```\n```js\nlet a;\n```\n\n:: scene Two\nHi\n\n:: scene Three\nBye\n';
+  const words = 'Hi\n```\nval x';
+  const now = edit.setNotes(text, 0, 0, words);
+  assert.deepEqual(slidesOf(now).map((s) => s.title), ['One', 'Two', 'Three'], now);
+  assert.equal(slidesOf(now)[0].steps[0].notes, `${words}\n\`\`\``);
+  assert.ok(now.includes('```chart\nBefore: 1\n```\n'), now);
+  assert.equal(parseDeck(now, { cues }).problems.length, parseDeck(text, { cues }).problems.length);
+  // Behind ":: say" on the same line, ``` would not start a block, but its end would.
+  const beside = edit.setNotes(':: scene One\n:: say Hello\n\n:: scene Two\nHi\n', 0, 0, '```\nval x\n```');
+  assert.equal(beside, ':: scene One\n:: say\n```\nval x\n```\n\n:: scene Two\nHi\n');
+});
+
+test('text added after code that never ends does not fall into it', () => {
+  const text = ':: scene One\n```kotlin\nval x\n';
+  const now = edit.writeText(text, edit.placeFor(text, 0, 0, Infinity), 'After');
+  assert.equal(now.text, ':: scene One\n```kotlin\nval x\n```\n\nAfter\n');
+  assert.equal(edit.readText(now.text, now.range), 'After');
+  assert.equal(edit.writeText(text, edit.placeFor(text, 0, 0, Infinity), '').text, text);
+});
+
 test('text can be emptied and typed again without piling up lines', () => {
   let now = { text: TALK, range: { start: 14, count: 2 } };
   assert.equal(edit.readText(TALK, now.range), '- a\n- b');
@@ -144,6 +166,22 @@ test('on random talks, an edit to one slide never changes another', () => {
     same('title', edit.setTitle(text, at, 'New'));
     same('time', edit.setSlideTime(text, at, 75));
     same('notes', edit.setNotes(text, at, 0, ':: scene x\n```'));
+    for (const words of ['```', '~~~~\n:: scene x', 'Hello there\n```js\nlet a;', 'a\n```\nb\n```\nc\n```']) {
+      const last = slides[at].steps.length - 1;
+      const noted = edit.setNotes(text, at, last, words);
+      same('open notes', noted);
+      const kept = slidesOf(noted)[at].steps[last].notes;
+      assert.ok(kept.startsWith(words), `${JSON.stringify(words)} became ${JSON.stringify(kept)} in\n${JSON.stringify(text)}`);
+      const was = slides[at].steps[last].notes;
+      const longer = edit.setNotes(text, at, last, `${was}\n${words}`);
+      same('added notes', longer);
+      for (const line of `${was}\n${words}`.split('\n')) assert.ok(longer.includes(line.trimEnd()), `${JSON.stringify(line)} is gone from\n${JSON.stringify(longer)}`);
+      same('notes above', edit.setNotes(text, at, last, `${words}\n${was}`));
+      const item = slides[at].steps[last].items.find(({ kind }) => kind === 'text');
+      const range = item ? { start: item.start, count: item.end - item.start } : edit.placeFor(text, at, last, -1);
+      same('open text', edit.writeText(text, range, words).text);
+      same('more text', edit.writeText(text, edit.placeFor(text, at, last, Infinity), words).text);
+    }
     same('no notes', edit.setNotes(text, at, 0, ''));
     same('mood', edit.setCue(text, at, 0, 'mood', 'loud'));
     same('step', edit.addStep(text, at, slides[at].steps.length - 1));

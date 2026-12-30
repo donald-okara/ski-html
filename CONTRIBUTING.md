@@ -34,7 +34,8 @@ All four have to pass. They run again on every pull request.
 | `samples/`, `starter/` | Talks to open and to copy |
 | `starter-theme/` | What `ski new-theme` copies |
 | `skills/` | Instructions for AI assistants |
-| `exporter/` | Makes clips and live pages from Compose demos |
+| `compose-plugin/` | The Gradle plugin that makes stills, clips and live pages from somebody's own Compose app. It is not in the npm package. Tests: `./gradlew :plugin:test` in that folder |
+| `exporter/` | The older way to do that, in a project of its own |
 
 ## Some rules
 

@@ -1,7 +1,7 @@
 import { themeOf, withTheme, type Cues } from '../../format';
 import { commandsWith, FENCE, fenceEnd, knownCommand, plainNote, UNKNOWN } from '../../format/lineRules';
 import { changed, joinLines, splice, splitLines, tidyEnds, usualEnd, type Doc, type Line } from './lines';
-import { outline, type OutlineStep, type Slide } from './outline';
+import { outline, type NoteLine, type OutlineStep, type Slide } from './outline';
 
 // Every change the editor can make. Each takes the file's text and gives back
 // the new text, having touched only the lines it needs.
@@ -14,7 +14,7 @@ export interface Range {
 const texts = (doc: Doc) => doc.lines.map((line) => line.text);
 const oneLine = (words: string) => words.replace(/\s+/g, ' ').trim();
 /** Lines about a whole slide, which stay with it when its first step goes. */
-const WHOLE_SLIDE = ['character', 'mascot'];
+const WHOLE_SLIDE = ['character', 'mascot', 'transition'];
 const isCommand = (line: string | undefined) => /^ {0,3}::/.test(line ?? '');
 
 /** "2" for whole minutes, otherwise "2:30". */
@@ -221,7 +221,7 @@ export const makeEdits = (cues: Cues = {}) => {
   };
   const isSetting = (line: string) => {
     const word = line.match(KNOWN)?.[1].toLowerCase();
-    return word !== undefined && (['time', 'theme', 'character', 'mascot', 'hide', 'line'].includes(word) || Object.hasOwn(cues, word));
+    return word !== undefined && (['time', 'theme', 'character', 'mascot', 'hide', 'line', 'transition'].includes(word) || Object.hasOwn(cues, word));
   };
   const written = (line: string, value: string) => line.replace(KNOWN, (all, _word, rest: string) => `${all.slice(0, all.length - rest.length).replace(/([^\s])$/, '$1 ')}${value}`);
 
@@ -327,17 +327,30 @@ export const makeEdits = (cues: Cues = {}) => {
     const inFile = place.noteLines.map(({ line, before: head }) => lines[line].slice(head.length));
     const diff = changed(inFile, safe);
     if (!diff.was && !diff.now) return text;
-    let [from, was] = [diff.start, diff.was];
-    let added = safe.slice(diff.start, diff.start + diff.now);
+    const now = replaceNotes(doc, place.noteLines, inFile, safe, diff);
+    // A chart or a theme word can sit between the notes, and a line can share its
+    // place with ":: say". A code block that would end up on both sides of one of
+    // those comes apart, and its end opens a block over the slides that follow. So
+    // if the notes don't read back as typed, they are written again in one piece.
+    const reads = read(joinLines(now)).slides[slide]?.steps[step]?.notes;
+    const whole = { start: 0, was: inFile.length, now: safe.length };
+    return joinLines(reads === unprotect(safe).join('\n').trim() ? now : replaceNotes(doc, place.noteLines, inFile, safe, whole));
+  };
+  /** Puts one run of new notes in the place of an old one. */
+  const replaceNotes = (doc: Doc, noteLines: NoteLine[], inFile: string[], safe: string[], diff: { start: number; was: number; now: number }): Doc => {
+    const from = diff.start;
+    let was = diff.was;
+    let added = safe.slice(from, from + diff.now);
     // New words before ones that share a line with ":: say" go on that line.
-    if (was === 0 && place.noteLines[from]?.before) {
+    if (was === 0 && noteLines[from]?.before) {
       added = [...added, inFile[from]];
       was = 1;
     }
-    const taken = place.noteLines.slice(from, from + was);
-    const at = taken[0]?.line ?? place.noteLines[from]?.line ?? place.noteLines.at(-1)!.line + 1;
+    const taken = noteLines.slice(from, from + was);
+    const at = taken[0]?.line ?? noteLines[from]?.line ?? noteLines.at(-1)!.line + 1;
     const head = taken[0]?.before ?? '';
-    if (head) added = added.length ? [head + added[0], ...added.slice(1)] : [head.trimEnd()];
+    // Behind ":: say" a code block would not start, so it gets a line of its own.
+    if (head) added = added.length && !FENCE.test(added[0]) ? [head + added[0], ...added.slice(1)] : [head.trimEnd(), ...added];
     let next = doc;
     let run = taken.length;
     // Theme words can sit between the notes. They stay.
@@ -345,7 +358,7 @@ export const makeEdits = (cues: Cues = {}) => {
       next = splice(next, taken[run - 1].line, 1, []);
       run--;
     }
-    return joinLines(splice(next, at, run, added));
+    return splice(next, at, run, added);
   };
 
   // ------------------------------------------------------ Things on a slide
@@ -414,7 +427,11 @@ export const makeEdits = (cues: Cues = {}) => {
       return { text: joinLines(set(splitLines(explicit(text)), start, range.count, next)), range: { start, count: 0 } };
     }
     if (range.count) return { text: joinLines(set(doc, range.start, range.count, next)), range: { start: range.start, count: next.length } };
-    const added = insert(doc, range.start, next);
+    // After a code block that never ends, the words would become part of it.
+    const lines = texts(doc);
+    const open = missingFence(lines.slice(0, range.start));
+    const end = open ? contentEnd(lines, 0, range.start) : 0;
+    const added = open ? insert(splice(doc, end, 0, [open]), end + 1, next) : insert(doc, range.start, next);
     return { text: joinLines(added.doc), range: added.range };
   };
 

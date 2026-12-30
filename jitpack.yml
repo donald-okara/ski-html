@@ -1,0 +1,5 @@
+# Only the Compose plugin comes from here. The slide tool itself is on npm.
+jdk:
+  - openjdk17
+install:
+  - cd compose-plugin && ./gradlew publishToMavenLocal --no-daemon --console=plain

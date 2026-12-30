@@ -143,10 +143,29 @@
 /* A piece built in Compose. The picture sets the size; video and live sit on top. */
 .ski-compose-screen { position: relative; overflow: hidden; border-radius: 0.6rem; border: 1px solid var(--ski-line); background: #000; }
 .ski-compose-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* In the presenter window: the demo as it runs on the slides. */
+.ski-demo-picture { opacity: 0; pointer-events: none; touch-action: none; }
+.ski-demo-picture[data-moving] { opacity: 1; pointer-events: auto; }
+.ski-compose-screen > .ski-demo-keys { width: 1px; height: 1px; padding: 0; opacity: 0; resize: none; pointer-events: none; }
+/* On the slides: where the speaker presses in that window. */
+.ski-compose-screen > .ski-dot { inset: auto; left: 0; top: 0; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; border: 3px solid #fff; border-radius: 50%; background: color-mix(in srgb, var(--ski-accent) 55%, transparent); box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.35); opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
+.ski-compose-screen > .ski-dot[data-down] { opacity: 0.85; transition-duration: 0.06s; }
+@media (prefers-reduced-motion: reduce) { .ski-compose-screen > .ski-dot, .ski-compose-screen > .ski-dot[data-down] { transition: none; } }
+.ski-compose { --ski-demo-height: 40rem; }
+.ski-compose-fits > .ski-compose-size { max-width: calc(var(--ski-demo-height) * var(--ski-shape)); }
 .ski-compose figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-top: 0.6rem; font-size: 0.85rem; color: var(--ski-muted); }
 .ski-compose button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--ski-edge); border-radius: 0.4rem; background: var(--ski-raised); color: var(--ski-ink); cursor: pointer; }
 .ski-compose button:first-child { border-color: var(--ski-accent); }
 .ski-compose button:focus-visible { outline: 2px solid var(--ski-focus); outline-offset: 3px; }
+
+/* A phone around it, drawn. Every size inside is a part of the phone's own. */
+.ski-phone { position: relative; }
+.ski-phone > * { position: absolute; }
+.ski-phone-body { inset: 0; box-shadow: inset 0 0 0 2px #ffffff47, 0 0 0 1px #0000004d; }
+.ski-phone-button { background: #555; border-radius: 2px; }
+.ski-phone-glass { overflow: hidden; display: grid; place-items: center; }
+.ski-phone-glass .ski-compose-screen { width: 100%; border: 0; border-radius: 0; background: none; }
+.ski-phone-top { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; font-family: Roboto, system-ui, sans-serif; }
 
 .ski-missing { border: 1px dashed var(--ski-warning); border-radius: 0.4rem; padding: 0.8rem 1rem; color: var(--ski-warning); font-size: 0.9rem; }
 
@@ -396,7 +415,42 @@
 .ski-canvas .ski-qr { width: 520px; }
 .ski-canvas .ski-qr svg { border-radius: 14px; }
 .ski-canvas .ski-qr figcaption { margin-top: 20px; font-size: 38px; width: max-content; max-width: 1500px; }
+/* Pixels, so a piece shrinks with the words if they need the room too. */
+.ski-canvas .ski-compose { --ski-demo-height: 780px; }
+.ski-canvas .ski-scene > .ski-beat:only-child > .ski-demo:only-child .ski-compose { --ski-demo-height: 900px; }
+.ski-canvas .ski-scene > .ski-beat:only-child > .ski-demo:only-child .ski-compose-fits > .ski-compose-size { margin-inline: auto; }
+/* One tall piece with words: the words go beside it, in the middle of its height. */
+.ski-canvas .ski-beside:has(.ski-compose-tall) {
+  display: grid;
+  /* A long word makes the slide too wide, and then everything shrinks: see fit() in Stage. */
+  grid-template-columns: minmax(min-content, 1fr) auto;
+  grid-template-rows: 1fr repeat(48, auto) 1fr;
+  column-gap: 90px;
+}
+.ski-canvas .ski-beside:has(.ski-compose-tall)::before { content: ''; grid-area: 1 / 1; }
+.ski-canvas .ski-beside:has(.ski-compose-tall) > .ski-beat { display: contents; }
+.ski-canvas .ski-beside:has(.ski-compose-tall) > * > *,
+.ski-canvas .ski-beside:has(.ski-compose-tall) > .ski-scene-title { grid-column: 1; min-width: 0; }
+.ski-canvas .ski-beside:has(.ski-compose-tall) > .ski-beat + .ski-beat > :first-child { margin-top: 40px; }
+.ski-canvas .ski-beside:has(.ski-compose-tall) > .ski-beat > .ski-demo { grid-area: 1 / 2 / -1 / 3; margin: 0; align-self: center; padding-inline: 6px; /* its buttons stick out */ }
+.ski-canvas .ski-beside .ski-compose-tall { --ski-demo-height: 900px; }
+.ski-canvas-two .ski-beside .ski-compose-tall { --ski-demo-height: 560px; }
+/* Two phones in one step stand side by side. */
+.ski-canvas .ski-beat:has(> .ski-demo .ski-compose-tall):has(> .ski-demo + .ski-demo) { display: flex; flex-wrap: wrap; gap: 40px 90px; }
+.ski-canvas .ski-beat:has(> .ski-demo .ski-compose-tall):has(> .ski-demo + .ski-demo) > * { margin: 0; }
+.ski-canvas .ski-beat:has(> .ski-demo .ski-compose-tall):has(> .ski-demo + .ski-demo) > :not(.ski-demo) { flex: 0 0 100%; }
+.ski-canvas .ski-compose-tall > .ski-compose-size { width: calc(var(--ski-demo-height) * var(--ski-shape)); }
+@media (prefers-reduced-motion: no-preference) {
+  /* A step without a box of its own can't move, so what is in it does. */
+  .ski-canvas .ski-beside:has(.ski-compose-tall) > .ski-beat-in > * { animation: ski-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+}
 .ski-canvas .ski-missing { font-size: 32px; padding: 32px; }
+
+/* While one slide goes into the next: copies of the old one, which nobody can touch, under the new one. See view/moves.ts. */
+.ski-ghost { pointer-events: none; }
+.ski-canvas[data-ski-over] { background: transparent !important; }
+.ski-canvas[data-ski-over]::before, .ski-canvas[data-ski-over]::after { visibility: hidden !important; }
+.ski-parked { position: absolute; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
 
 /* ------------------------------------------------------ The audience's window */
 

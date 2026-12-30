@@ -26,6 +26,7 @@ import { PresentHere } from './PresentHere';
 import { SlideList, SlideStage } from './SlideList';
 import { StandingBox, TalkStanding } from './StandingBox';
 import { planTimes } from './time';
+import { SlideTransition, TalkTransition } from './TransitionBox';
 import { TimePanel } from './TimePanel';
 
 /** What stands beside or under the slide when there is no room for all of it. */
@@ -47,7 +48,6 @@ export const TalkView: React.FC<ViewProps> = ({ text, change, tick, jump, flush,
   const cues = useMemo(() => words, [choice, cast.id]);
   const edit = useMemo(() => makeEdits(cues), [cues]);
   const names = useMemo(() => Object.keys(demos), [demos]);
-  const pieces = useMemo(() => data.pieces.map((piece) => piece.name), [data.pieces]);
   const deck = useMemo(() => parseDeck(text, { ...all, demos: names }), [text, all, names]);
   const doc = useMemo(() => splitLines(text), [text]);
   const out = useMemo(() => outline(doc, cues), [doc, cues]);
@@ -440,7 +440,7 @@ export const TalkView: React.FC<ViewProps> = ({ text, change, tick, jump, flush,
                           : kind === 'picture' ? <PictureCard lines={lines} write={write} tick={tick} onReplace={() => { replacing.current = index; file.current?.click(); }} />
                             : kind === 'chart' ? <ChartCard lines={lines} write={write} tick={tick} closed={item!.closed} onClose={close} />
                               : kind === 'code' ? <CodeCard lines={lines} write={write} tick={tick} closed={item!.closed} onClose={close} />
-                                : kind === 'demo' ? <DemoCard lines={lines} write={write} tick={tick} demos={demos} pieces={pieces} />
+                                : kind === 'demo' ? <DemoCard lines={lines} write={write} tick={tick} demos={demos} pieces={data.pieces} />
                                   : kind === 'qr' ? <QrCard lines={lines} write={write} tick={tick} />
                                     : <KeptCard lines={lines} onShow={() => showInFile(range.start)} />}
                       </Card>
@@ -452,6 +452,7 @@ export const TalkView: React.FC<ViewProps> = ({ text, change, tick, jump, flush,
                       beat={shown ? deck.scenes[shown.scene].beats[shown.beat] : undefined} seen={!shown || standing[shown.scene].length > 0}
                     />
                   )}
+                  <SlideTransition text={text} slide={slide} first={here.slide === 0} onChoose={(name) => change(edit.setSlideCue(text, here.slide, 'transition', name || null))} />
                   {problems.length > 0 && (
                     <ul className="ski-problems" aria-label="To fix on this slide">
                       {problems.map((problem, i) => <li key={i}><button type="button" onClick={() => showInFile(problem.line - 1)}>Line {problem.line}</button> {problem.message}</li>)}
@@ -487,6 +488,7 @@ export const TalkView: React.FC<ViewProps> = ({ text, change, tick, jump, flush,
               onChoose={(id) => { if (id !== '?') change(changeTheme(text, id || null, all)); }}
             />
           )}
+          <TalkTransition text={text} change={change} />
         </TalkWords>
         {(people.length > 0 || theme.character) && <TalkStanding text={text} change={change} words={all} people={people} cast={cast} />}
         {deck.problems.length > problems.length && (

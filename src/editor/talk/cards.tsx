@@ -1,15 +1,17 @@
 import React, { useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowDown, ArrowUp, Bold, Code, CircleQuestionMark, Image, List, ListOrdered, ChartColumn, MonitorPlay, Plus, QrCode, Trash2, Type, X } from 'lucide-react';
+import type { ComposePiece } from '../../compose/ComposeDemo';
 import type { DemoRegistry } from '../../context';
 import { LANGUAGES, languageOf } from '../../format/code/languages.mjs';
+import { NO_FRAME, readDemo, writeDemo } from '../../format/demoLine.mjs';
 import { readCodeInfo, withLanguage } from '../../format/codeInfo';
 import { parseChart } from '../../format/parseChart';
 import type { ItemKind } from '../text/outline';
 import {
   addColumn, addRow, isSettingName, readChart, removeColumn, removeRow, setCell, setColumn, setLabel, setSetting, setType, toGroups, type ChartType,
 } from '../text/chart';
-import { CHARTS, VERSIONS } from '../choices';
+import { CHARTS, FRAMES, VERSIONS } from '../choices';
 import { Choice, Field, Growing, IconButton, Pick, useTyped } from '../controls';
 import { pictureSource, readPicture, writePicture } from './picture';
 
@@ -170,20 +172,39 @@ export const QrCard: React.FC<LinesProps> = ({ lines, write, tick }) => (
 /** A chart line that starts with one of its own words is a setting, not a bar. */
 const reserved = (words: string) => (isSettingName(words.trim()) ? `“${words.trim()}” has another meaning in a chart. Use a different name.` : undefined);
 
-export const DemoCard: React.FC<LinesProps & { demos: DemoRegistry; pieces: string[] }> = ({ lines, write, demos, pieces }) => {
-  const [, name, version] = lines[0].match(/^\s*::\s*demo\s*(.*?)(?:\s+(clip|live|still))?\s*$/i) ?? ['', '', undefined];
+export const DemoCard: React.FC<LinesProps & { demos: DemoRegistry; pieces: ComposePiece[] }> = ({ lines, write, demos, pieces }) => {
+  const { name, show: asked, frame } = readDemo(lines[0].replace(/^\s*::\s*demo/i, ''));
   const names = Object.keys(demos);
-  const known = names.includes(name.toLowerCase());
-  const show = (version ?? 'clip').toLowerCase();
-  const line = (which: string, how: string) => `:: demo ${which}${how === 'clip' ? '' : ` ${how}`}`;
+  const pieceOf = (which: string) => pieces.find((one) => one.name === which);
+  const piece = pieceOf(name);
+  const missing = (one: ComposePiece | undefined, version: string) => [version === 'live' ? one?.interactive : version === 'clip' ? one?.video : undefined].find((has) => has?.available === false);
+  // What shows when the line has no word for it.
+  const usualFor = (one?: ComposePiece) => (missing(one, 'clip')?.chosen === false ? 'still' : 'clip');
+  const show = asked ?? usualFor(piece);
+  const save = (next: { show?: string; frame?: string }) => write([writeDemo({ name, show: asked, frame, ...next })]);
+  const usual = piece?.fullScreen ? 'pixel-8' : NO_FRAME;
+  const choose = (which: string) => {
+    const next = pieceOf(which);
+    write([next ? writeDemo({ name: which, show: !asked || missing(next, show) ? undefined : show, frame }) : writeDemo({ name: which })]);
+  };
   return (
     <>
       <Choice
-        label="Which demo" value={known ? name.toLowerCase() : name}
-        options={[...(known ? [] : [{ value: name, label: name ? `${name} (not found)` : 'Choose one' }]), ...names.map((value) => ({ value, label: value }))]}
-        onChoose={(which) => write([line(which, pieces.includes(which) ? show : 'clip')])}
+        label="Which demo" value={name}
+        options={[...(names.includes(name) ? [] : [{ value: name, label: name ? `${name} (not found)` : 'Choose one' }]), ...names.map((value) => ({ value, label: value }))]}
+        onChoose={choose}
       />
-      {pieces.includes(name.toLowerCase()) && <><Pick label="Version" value={show} options={VERSIONS} onChoose={(how) => write([line(name, how)])} /><p className="ski-quiet">{VERSIONS.find((one) => one.value === show)?.says}</p></>}
+      {piece && (
+        <>
+          <Pick label="Version" value={show} options={VERSIONS.map((one) => ({ ...one, disabled: Boolean(missing(piece, one.value)) }))} onChoose={(how) => save({ show: how })} />
+          {!missing(piece, show) && <p className="ski-quiet">{VERSIONS.find((one) => one.value === show)?.says}</p>}
+          {VERSIONS.map(({ value, label }) => {
+            const why = missing(piece, value);
+            return why && <p key={value} className={show === value ? 'ski-warning' : 'ski-quiet'}>{label} is not available{why.reason ? `: ${why.reason}` : '.'}</p>;
+          })}
+          <Choice label="Phone around it" value={frame ?? usual} options={FRAMES} onChoose={(id) => save({ frame: id === usual ? undefined : id })} />
+        </>
+      )}
       {!names.length && <p className="ski-quiet">This talk has no demos yet.</p>}
     </>
   );

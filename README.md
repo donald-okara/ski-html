@@ -56,6 +56,7 @@ Only you see this.
 | `:: say` | Your notes, up to the next beat or scene |
 | `:: mascot on` | Puts Sunguch the hare on this slide |
 | `:: qr address` | Draws a QR code |
+| `:: transition morph` | What is on both slides moves to its new place. There is also `fade` and `slide` |
 | `:: time 10` | How long the talk is, in minutes. It goes above the first scene |
 
 Lists, pictures, code and links are written in [Markdown](https://www.markdownguide.org/basic-syntax/). Charts are a few lines of text too, as in the picture at the top.
@@ -152,8 +153,8 @@ The big change is what a talk is made of. There it is code, and here it is a tex
 | A slide can hold | Anything Compose can draw | Words, code, pictures, charts, QR codes and demos |
 
 - **You gain** an editor, a copy that opens with a double-click, a check for mistakes, and a whiteboard you can draw on.
-- **You lose** slides drawn freely in Compose, a choice of transitions, moving backgrounds, phone frames, and boxes to drag and resize.
-- **You keep** two windows, notes, steps, a timer, flashcards, and light and dark. Compose demos can still run on a slide, but you export them first.
+- **You lose** slides drawn freely in Compose, moving backgrounds, and boxes to drag and resize.
+- **You keep** two windows, notes, steps, a timer, flashcards, transitions, and light and dark. Compose demos can still run on a slide, with a phone around them, but you [export them first](compose-plugin/README.md).
 
 The old one is still a fine choice if your slides are Compose from edge to edge, or if you have a deck that works.
 
@@ -161,7 +162,7 @@ There is no converter. You bring old slides over by hand, or an assistant does i
 
 ## For people who write code
 
-Ski is also a set of React components, so the same text can be an article on your website that readers click through. Demos can be your own components, or apps made with Compose. [The reference](REFERENCE.md) has all of it.
+Ski is also a set of React components, so the same text can be an article on your website that readers click through. Demos can be your own components, or [parts of your own Compose app](compose-plugin/README.md). [The reference](REFERENCE.md) has all of it.
 
 Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

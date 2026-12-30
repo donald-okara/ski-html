@@ -155,6 +155,13 @@ test('packs a folder that needs nothing else', async () => {
   assert.deepEqual(await pack(findTalk(out), page, out), [], 'and it can be packed again in place');
 });
 
+test('a demo without a clip is packed without one, and nothing is missing', async () => {
+  const stills = talkFolder('stills', { 'talk.md': ':: scene Hi\n:: demo list', 'artifacts/list/still.png': 'S', 'artifacts/list/artifact.json': JSON.stringify({ ...JSON.parse(PIECE), video: { available: false, chosen: false } }) });
+  const out = join(home, 'stills-out');
+  assert.deepEqual(await pack(findTalk(stills), page, out), []);
+  assert.ok(!existsSync(join(out, 'artifacts/list/clip.mp4')));
+});
+
 test('the page has all its code, styles and fonts inside', async () => {
   const theme = talkFolder('theme', { 'index.ts': 'export default { name: "t", accents: ["rebeccapurple"] }', 'theme.css': '@font-face { font-family: A; src: url(./a.woff2) } .mine { color: red }', 'a.woff2': 'font' });
   const html = await talkPage({ theme });
