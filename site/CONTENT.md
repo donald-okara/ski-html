@@ -93,7 +93,7 @@ Ski Remote isn't out, so the page doesn't mention it.
 
 ## Every section of the docs
 
-158 headings: 142 go to the site, 16 stay in the repo. A dash marks a section inside the one above it.
+159 headings: 143 go to the site, 16 stay in the repo. A dash marks a section inside the one above it.
 
 ### README.md
 
@@ -266,6 +266,7 @@ Ski Remote isn't out, so the page doesn't mention it.
 | --- | --- | --- |
 | Changelog | What’s new |  |
 | Next | Stays in the repo | Work that isn’t released yet |
+| 0.3.1 - 2027-01-01 | What’s new |  |
 | 0.3.0 - 2026-12-30 | What’s new |  |
 | 0.2.0 - 2026-12-29 | What’s new |  |
 | 0.1.0 - 2026-12-29 | What’s new |  |

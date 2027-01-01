@@ -91,7 +91,7 @@ dependencyResolutionManagement {
 ```kotlin
 plugins {
     // … the plugins you have …
-    id("com.github.donald-okara.ski-html") version "v0.3.0" apply false
+    id("com.github.donald-okara.ski-html") version "v0.3.1" apply false
 }
 ```
 
@@ -351,7 +351,7 @@ These two sets, all the oldest and all the newest, were tested on a Mac. What is
 To try a change before it is released, put the plugin in a folder on your computer. In this folder:
 
 ```sh
-./gradlew publishAllPublicationsToFolderRepository -PskiMaven=/path/to/a/folder -PskiVersion=v0.3.0
+./gradlew publishAllPublicationsToFolderRepository -PskiMaven=/path/to/a/folder -PskiVersion=v0.3.1
 ```
 
 In the app you try it with, write `maven("/path/to/a/folder")` in place of `maven("https://jitpack.io")`, in both lists. The rest of this guide stays the same.

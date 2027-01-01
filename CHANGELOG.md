@@ -4,7 +4,10 @@ What changed for people who use Ski. The newest version is at the top.
 
 ## Next
 
+## 0.3.1 - 2027-01-01
+
 - **Flashcards** now say "Drag the card away", and the list of keys on `C` shows only keys. Nothing works differently.
+- **The manual and the readme** are shorter, and are about writing and giving a talk on a computer.
 
 ## 0.3.0 - 2026-12-30
 
