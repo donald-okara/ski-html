@@ -1,0 +1,13 @@
+{
+  "name": "garden-screen",
+  "title": "The garden",
+  "alt": "A phone screen called Today, with five plants and how much water each one has",
+  "width": 412,
+  "height": 915,
+  "fullScreen": true,
+  "insets": { "top": 52, "bottom": 24 },
+  "statusBar": "dark",
+  "from": "garden-app",
+  "video": { "available": true },
+  "interactive": { "available": false, "chosen": false, "reason": "Android-only project" }
+}

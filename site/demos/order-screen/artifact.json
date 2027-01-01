@@ -1,0 +1,13 @@
+{
+  "name": "order-screen",
+  "title": "Order bread",
+  "alt": "A phone screen called Morning bakes, with a loaf, a bun and a tart to order",
+  "width": 412,
+  "height": 915,
+  "fullScreen": true,
+  "insets": { "top": 52, "bottom": 24 },
+  "statusBar": "dark",
+  "from": "bakery-shared",
+  "video": { "available": true },
+  "interactive": { "available": false, "chosen": true, "reason": "The live version was not finished" }
+}

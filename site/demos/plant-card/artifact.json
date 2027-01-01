@@ -1,0 +1,10 @@
+{
+  "name": "plant-card",
+  "title": "Plant card",
+  "alt": "A card for a fern in the kitchen, with a low water bar and a Water button",
+  "width": 412,
+  "height": 120,
+  "from": "garden-app",
+  "video": { "available": true },
+  "interactive": { "available": false, "chosen": false, "reason": "Android-only project" }
+}

@@ -1,0 +1,14 @@
+# What Cloudflare Pages sends with every page. The site only loads what comes from its own address, and the browser
+# holds it to that: even a picture from elsewhere that somebody types into an example stays away.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# A font's name changes with its content, so a browser can keep it. Everything else keeps Cloudflare's own rule: ask if
+# there is a newer one each time.
+/assets/fonts/*.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31556952, immutable
