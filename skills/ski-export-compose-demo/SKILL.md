@@ -31,7 +31,7 @@ It needs Gradle 8.14 or newer, Kotlin 2.2.20 or newer, Java 21, and ffmpeg for t
 In `settings.gradle.kts`, add `maven("https://jitpack.io")` to the repositories of both `pluginManagement` and `dependencyResolutionManagement`. Then, in the top `build.gradle.kts` and in the one of the module:
 
 ```kotlin
-id("com.github.donald-okara.ski-html") version "v0.3.0" apply false   // top
+id("com.github.donald-okara.ski-html") version "v0.3.1" apply false   // top
 id("com.github.donald-okara.ski-html")                               // module
 ```
 
