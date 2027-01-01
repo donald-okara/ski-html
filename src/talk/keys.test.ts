@@ -50,6 +50,10 @@ test('brackets work on keyboards that need Alt for them', () => {
   assert.equal(talkKey(press(']', { altKey: true, ctrlKey: true }), 'presenter'), 'longer');
 });
 
+test('the guide offers keys, not swipes', () => {
+  assert.doesNotMatch(JSON.stringify(SHORTCUTS), /swip|touch/i);
+});
+
 test('the guide lists every key that does something', () => {
   const listed = new Set(SHORTCUTS.flatMap((s) => s.actions));
   for (const window of both) {

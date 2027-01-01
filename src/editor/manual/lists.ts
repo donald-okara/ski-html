@@ -34,7 +34,7 @@ export const COMMANDS: Record<string, { write: string; says: string }> = {
 const NAMES: Record<string, string> = { ArrowDown: '↓', ArrowUp: '↑', PageDown: 'Page Down', PageUp: 'Page Up' };
 /** "Mod Shift Z" as it is on this computer. */
 const press = (written: string, mac: boolean) => written.split(' ').map((key) => (key === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : NAMES[key] ?? key)).join(' ');
-const talkKeys = (window?: TalkWindow): Row[] => SHORTCUTS.filter((one) => one.window === window).map(({ keys, does, swipe }) => ({ keys, says: `${does}${swipe ? `. On a touch screen, swipe ${swipe}` : ''}` }));
+const talkKeys = (window?: TalkWindow): Row[] => SHORTCUTS.filter((one) => one.window === window).map(({ keys, does }) => ({ keys, says: does }));
 
 /** The rows of a list the manual asks for, or undefined when there is no such list. */
 export const listFor = (name: string, { cues = {}, mac = false }: { cues?: Cues; mac?: boolean } = {}): Row[] | undefined => {

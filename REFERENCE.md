@@ -123,7 +123,7 @@ Three commands help before the talk:
 
 `ski edit my-talk` opens an editor in your browser: the slides, what is on each one, what shows on each press, notes, times and themes. Press **Help** for [the manual](MANUAL.md).
 
-- **It fits the screen.** Three columns on a laptop, the slide and one panel on a tablet, one thing at a time on a phone.
+- **It fits the window.** A wide one has three columns. In a narrow one the slide stays in view, with one panel at a time.
 - **The text file is the talk.** The editor reads it and writes it, and keeps nothing anywhere else. Opening a talk changes nothing, and an edit changes only the lines it is about. Lines Ski doesn't know stay as they are.
 - **It never overwrites someone else's change.** If the file changed on the disk, you choose which version to keep. If the browser or the command stops, unsaved words come back.
 - **It is only for this computer.** It answers on 127.0.0.1, to its own page, and can only change files in the talk's folder.

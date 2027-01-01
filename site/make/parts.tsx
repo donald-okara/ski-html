@@ -51,10 +51,9 @@ export const list = (name: string) => {
   if (!rows) { warn(`The manual asks for a list "${name}", and Ski has none.`); return ''; }
   if (!rows.length) return `<p>${esc(EMPTY[name] ?? '')}</p>`;
   if (name === 'languages') return `<ul class="languages">${rows.map(({ name: one, code: id, says }) => `<li><b>${esc(one!)}</b> <code>${esc(id!)}</code>${says ? `<span>${esc(says)}</span>` : ''}</li>`).join('')}</ul>`;
-  // Ski is for giving a talk from a computer, so the site leaves out what a touch screen does.
   const cells = rows.map(({ keys, code: id, name: one, says }) => [
     keys ? keys.map((key) => `<kbd>${esc(key)}</kbd>`).join(' ') : one ? `<b>${esc(one)}</b>` : `<code>${esc(id!)}</code>`,
-    ...(one && id ? [`<code>${esc(id)}</code>`] : []), ...(says ? [esc(says.replace(/\. On a touch screen, swipe \S+/, ''))] : []),
+    ...(one && id ? [`<code>${esc(id)}</code>`] : []), ...(says ? [esc(says)] : []),
   ]);
   return `<div class="sideways" tabindex="0" role="group" aria-label="${esc(name)}"><table><tbody>${cells.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };

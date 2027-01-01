@@ -24,11 +24,7 @@ An editor opens in your browser, with a short talk to change. It saves as you ty
 
 ![The editor: the slides in a list on the left, the slide in the middle with boxes for its title, words and notes, and the time on the right](images/editor.png)
 
-It fits a small window and a touch screen too.
-
-![The editor on a tablet, with the slide and its words side by side, and on a phone, with the slide above its notes](images/small-screens.png)
-
-The editor opens only on the computer that runs Ski, so a phone can't open the one on your laptop.
+The editor opens only on the computer that runs Ski.
 
 Prefer your own text editor? Change `my-talk/talk.md` there instead. Both work on the same file.
 

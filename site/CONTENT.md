@@ -93,7 +93,7 @@ Ski Remote isn't out, so the page doesn't mention it.
 
 ## Every section of the docs
 
-159 headings: 141 go to the site, 16 stay in the repo and 2 are left out on purpose. A dash marks a section inside the one above it.
+158 headings: 142 go to the site, 16 stay in the repo. A dash marks a section inside the one above it.
 
 ### README.md
 
@@ -122,8 +122,7 @@ Ski Remote isn't out, so the page doesn't mention it.
 | Around the editor | The editor |  |
 | — Slide and File | The editor |  |
 | — This manual | The editor |  |
-| A small screen | Left out on purpose | People write and give a talk on a computer, so the site doesn’t offer it on a phone or a tablet. What a narrow window does is on The editor |
-| — Present on a phone or tablet | Left out on purpose | People write and give a talk on a computer, so the site doesn’t offer it on a phone or a tablet |
+| A narrow window | The editor |  |
 | Make a talk | A group in the manual. Its pages are below |  |
 | Slides | Write a talk |  |
 | — Things on a slide | Write a talk |  |
