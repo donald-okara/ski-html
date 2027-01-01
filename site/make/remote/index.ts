@@ -8,6 +8,3 @@ export const remoteOnHome = () => (SHOW ? `<section class="in one remote" id="re
   <p>Ski Remote is an Android app for talks made in Ski, with your notes and the time in your hand. It isn’t out yet: what you see is the design.</p></div>
   <div data-ski="remote"><noscript><p>On the phone: your notes, the time, and two buttons, Back and Next.</p></noscript></div>
 </section>` : '');
-
-/** One line for the guide about giving a talk. */
-export const remoteInGuide = () => (SHOW ? '<p class="soon-line"><b class="soon">Coming soon</b> Ski Remote, an Android app that moves your slides and shows your notes. <a href="index.html#remote">See the design</a>.</p>' : '');

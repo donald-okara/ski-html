@@ -4,10 +4,9 @@ import { frontText } from '../../../cli/help.mjs';
 import { paintFor, sunguch as hareInDots } from '../../../cli/terminal.mjs';
 import { COMMANDS } from '../../../src/editor/manual/lists';
 import { POSES } from '../../../themes/alpenglow';
-import { codeIn, firstWords, read, REPO, section, sectionsOf, VERSION, warn } from '../docs';
+import { codeIn, firstWords, has, read, REPO, section, sectionsOf, VERSION, warn } from '../docs';
 import { guide, own, part, reads, wordsOf } from '../guide';
 import { code, command, esc, line, list, md, pair, sunguch, type Page } from '../parts';
-import { remoteInGuide } from '../remote/index';
 
 const M = 'MANUAL.md', R = 'README.md', F = 'REFERENCE.md', T = 'THEMES.md', P = 'compose-plugin/README.md';
 const picture = (name: string, alt: string, says = '') => `<figure><img src="assets/pictures/${name}.png" alt="${esc(alt)}" loading="lazy">${says ? `<figcaption>${says}</figcaption>` : ''}</figure>`;
@@ -52,6 +51,7 @@ const SPOT_SAYS = (name: string) => {
   return bullet ? line(bullet.replace(/^- \*\*.+?:\*\* /, '').replace(/ On a laptop this manual covers it\..*$/, ''), M) : '';
 };
 const editor = () => {
+  const here = '<p>The editor opens only on the computer that runs Ski.</p>';
   reads(M, 'Around the editor');
   return guide('editor', 'The editor is the page where you write your talk. It opens in your browser, and it looks at the same file on your computer that Ski shows to the audience.', [
     own('around-the-editor', 'Around the editor', `
@@ -61,10 +61,10 @@ ${SPOTS.map(({ name, box: [left, top, wide, high] }, i) => `<button type="button
 <ol>${SPOTS.map(({ name }, i) => `<li id="spot-${i + 1}"><b>${esc(name)}:</b> ${SPOT_SAYS(name)}</li>`).join('')}</ol></div>
 <p>To open it, type <code>ski edit my-talk</code> in a terminal. <a href="start.html">Getting started</a> shows how.</p>
 ${md(wordsOf({ from: [M, 'Around the editor'] }).replace(/^[\s\S]*?(?=### )/, '').replaceAll('This manual', 'The manual'), M)}`),
-    own('a-narrow-window', 'A narrow window', `
-<p>When the window is narrow, the slide stays in view and you see one other thing at a time. Nothing is missing, and you can change the window at any moment.</p>
-<ul><li><b>Slides, Content, Notes, Time and Look</b> are buttons. They choose what you see beside the slide.</li><li><b>The three dots</b> at the top have what doesn’t fit there.</li></ul>
-<p>The editor opens only on the computer that runs Ski.</p>`),
+    // The manual has this section under its new name, or still under the old one. Then only its list of buttons is of use.
+    has(M, 'A narrow window') ? part({ from: [M, 'A narrow window'], after: here }) : own('a-narrow-window', 'A narrow window', `
+<p>In a narrow window, such as one beside another program, the slide stays in view and you see one other thing at a time. Nothing is missing, and you can make the window wider at any moment.</p>
+${has(M, 'A small screen') ? md(section(M, 'A small screen').own.match(/^- \*\*[\s\S]*?(?=\n\n|$(?![\s\S]))/m)?.[0] ?? '', M) : ''}${here}`),
     part({ from: [M, 'Saving and undo'] }),
     part({ from: [M, 'Versions'], lead: '<p>This one is for people who use <a href="https://git-scm.com">git</a>, a program that keeps the history of files. Without it, <b>Undo</b> and your own copies do the job.</p>',
       after: `<p>${line(section(R, 'Keep versions').raw.split(/\n\n/)[1] ?? '', R)}</p>` }),
@@ -78,8 +78,7 @@ const present = () => {
     part({ from: [M, 'Two windows and a projector'], lead: '<p>Try it. Press <b>Next</b>, and then <b>Blank their screen</b>. With the keyboard, the arrows and <kbd>B</kbd> do the same.</p><div class="two-windows" data-ski="windows" data-blank="yes"></div>',
       swap: [['2. Press **Present**.', '2. Press **Present** in the editor, or type `ski present my-talk` in a terminal.'],
         ['### A clicker', 'Try your setup in the room before people come, and take an [offline copy](#offline-copy) with you.\n\n### A clicker']] }),
-    `<section class="part-more">${remoteInGuide()}</section>`,
-    part({ from: [M, 'Notes and flashcards'], fading: [[/Swipe a card away/, 'Drag a card away']] }),
+    part({ from: [M, 'Notes and flashcards'], fading: [[/Swipe a card away for the next\./, 'Press **Next card** for the next.']] }),
     part({ from: [M, 'Whiteboard'] }),
     part({ from: [M, 'Light and dark'] }),
     part({ from: [M, 'Offline copy'], lead: '<p>An offline copy is your talk in a folder of its own. It needs neither Ski nor the internet.</p>' }),
@@ -162,7 +161,7 @@ const website = () => {
     part({ from: [F, 'Use it'], lead: `<p>It needs React 19 and a bundler, such as Vite. It doesn’t need Tailwind. Add it to your project:</p>${command('npm install ski-html')}` }),
     part({ from: [F, 'The format'] }),
     own('the-files-of-a-talk', 'The files of a talk', `<p>To give a talk, see <a href="present.html">Give the talk</a>. These settings are for projects with several talks.</p>${md(config.slice(config.indexOf('A talk folder can have'), config.indexOf('Three commands help')), F)}`),
-    part({ from: [F, 'The editor'], fading: [[/- \*\*It fits the screen\.\*\* .*tablet.*/, '- **It fits the window.** Three columns when there is room, and one thing at a time in a narrow window.']] }),
+    part({ from: [F, 'The editor'], fading: [[/- \*\*It fits the screen\.\*\* .*tablet.*/, '- **It fits the window.** A wide one has three columns. In a narrow one the slide stays in view, with one panel at a time.']] }),
     ...['Demos', 'Ski (classic) and Sunguch', 'Themes', 'Characters', 'Transitions', 'Mascots on a slide'].map((title) => part({ from: [F, title], ...(title === 'Mascots on a slide' && { swap: [[/\n\nThese lines are for decks and talks\. A video[^\n]*/, '']] as [RegExp, string][] }) })),
   ].join(''), { ski: true });
 };

@@ -27,7 +27,7 @@ What the first sketch had on the home page, and where it is now:
 | The `D` key and the button for dusk | The button at the top of every page, which names the key |
 | The link to the repository | The menu and the foot of every page |
 
-The screen about Ski Remote is in `site/make/remote/`, words and all, with one line of it on Give the talk. It is a design, and the site says so. When the app is out, change the words there. `SHOW` takes it off the site.
+The screen about Ski Remote is in `site/make/remote/`, words and all. No other page mentions the app until it is finished. It is a design, and the site says so. When the app is out, change the words there. `SHOW` takes it off the site.
 
 ## How the site stays in step with the docs
 
@@ -46,15 +46,15 @@ The docs in the repo stay the only source. The site is made from them, and keeps
 
 Ski is for writing and giving a talk on a computer. The site doesn't offer it on a phone or a tablet, and needs no note about that. These stay off the site, also while the docs still have them:
 
-- MANUAL.md, "A small screen" and "Present on a phone or tablet". What a narrow window does is on The editor, in words of its own.
-- MANUAL.md, "Notes and flashcards": the word "Swipe". You drag a card away.
+- MANUAL.md, "A small screen" and "Present on a phone or tablet". What a narrow window does is on The editor, under "A narrow window".
+- MANUAL.md, "Notes and flashcards": swiping a card away. The site names the button.
 - REFERENCE.md, "The editor": the columns on a laptop, a tablet and a phone.
 - README.md: the picture of the editor on a tablet and a phone.
 - The swipes in the lists of keys.
 
-What stays: the phones around demos, a phone that reads a QR code, people who read a page with slides on their own phone, and Ski Remote, which is an app of its own.
+What stays: the phones around demos, a phone that reads a QR code, people who read a page with slides on their own phone, and the teaser for Ski Remote on the home page, which is an app of its own.
 
-The site leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
+The site leaves out everything that isn't released, except Ski Remote, which the home page calls "Coming soon".
 
 ## Privacy, and where it was checked
 
@@ -69,7 +69,7 @@ The site leaves out everything that isn't released, except Ski Remote, which it 
 | The Gradle plugin has no network code of its own | `compose-plugin/plugin/src/main`, `compose-plugin/render-*` |
 | What Cloudflare processes about visitors, and its cookies | Cloudflare's privacy policy, under End Users, and its page "Cloudflare Cookies" |
 
-Ski Remote isn't out, so the page says nothing about what it does with data.
+Ski Remote isn't out, so the page doesn't mention it.
 
 ## Every section of the docs
 

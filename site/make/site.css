@@ -110,7 +110,6 @@ td:first-child code { white-space: nowrap; }
 .part > :is(.pair-live, .code, figure, .spots, .two-windows, [data-ski], .sideways, .command, .careful) + * { margin-top: 1.6rem; }
 .part > .code:not(.shell) { max-width: 44rem; }
 .part > .code pre { max-height: 27rem; overflow: auto; }
-.part-more { padding-top: 2rem; }
 .on-page { margin-top: 2.2rem; }
 .on-page ul { columns: 2; column-gap: 2rem; list-style: none; padding: 0; margin-top: 0.4rem; }
 .prose .on-page li { margin: 0; break-inside: avoid; }

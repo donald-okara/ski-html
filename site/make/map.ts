@@ -1,7 +1,7 @@
 // Which page of the site each section of the docs goes to. CONTENT.md and the links between pages all
 // come from this list. The build warns about a section that is in the docs and not in here, so a new one can't be forgotten.
 
-import { sectionsOf } from './docs';
+import { has, sectionsOf } from './docs';
 
 export interface From { file: string; title: string; /** What the site leaves out of it for now, and why. */ hold?: string }
 export interface Guide { id: string; title: string; says: string; /** What a reader can look at or try there. */ live: string; from: From[] }
@@ -18,7 +18,7 @@ export const GUIDES: Guide[] = [
   { id: 'show', title: 'Charts, code, pictures and demos', says: 'Everything a slide can hold besides words.', live: 'Change a number and the bar moves. The QR code is drawn from the address you type',
     from: from(M, 'Charts', 'Code', 'Pictures', 'QR codes', 'Demos') },
   { id: 'editor', title: 'The editor', says: 'Where things are, saving, undo and versions.', live: 'A picture of the editor with five places to press',
-    from: [...from(M, 'Around the editor', 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
+    from: [...from(M, 'Around the editor', ...(has(M, 'A narrow window') ? ['A narrow window'] : []), 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
   { id: 'present', title: 'Give the talk', says: 'Two windows, your notes, a whiteboard and a copy to take with you.', live: 'The two windows, with Next, Back and a blank screen',
     from: from(M, 'Two windows and a projector', 'Notes and flashcards', 'Whiteboard', 'Light and dark', 'Offline copy') },
   { id: 'sunguch', title: 'Sunguch and transitions', says: 'Who stands beside a slide, and how one slide becomes the next.', live: 'Every pose on a slide, and two slides with the four transitions',
@@ -58,7 +58,7 @@ export const ELSEWHERE: (From & { goes: string })[] = [
 /** Left out on purpose, and on their way out of the docs too. The build is fine with them there, and with them gone. */
 const ON_A_COMPUTER = 'People write and give a talk on a computer, so the site doesn’t offer it on a phone or a tablet';
 export const LEFT: (From & { why: string })[] = [
-  { file: M, title: 'A small screen', why: `${ON_A_COMPUTER}. What a narrow window does is on The editor, in words of its own` },
+  { file: M, title: 'A small screen', why: `${ON_A_COMPUTER}. What a narrow window does is on The editor` },
   { file: M, title: 'Present on a phone or tablet', why: ON_A_COMPUTER },
 ];
 const CODE = 'It is for people who change Ski itself, and they are in the repo already';
