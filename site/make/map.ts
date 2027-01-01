@@ -18,9 +18,9 @@ export const GUIDES: Guide[] = [
   { id: 'show', title: 'Charts, code, pictures and demos', says: 'Everything a slide can hold besides words.', live: 'Change a number and the bar moves. The QR code is drawn from the address you type',
     from: from(M, 'Charts', 'Code', 'Pictures', 'QR codes', 'Demos') },
   { id: 'editor', title: 'The editor', says: 'Where things are, saving, undo and versions.', live: 'A picture of the editor with five places to press',
-    from: [...from(M, 'Around the editor', 'A small screen', 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
+    from: [...from(M, 'Around the editor', 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
   { id: 'present', title: 'Give the talk', says: 'Two windows, your notes, a whiteboard and a copy to take with you.', live: 'The two windows, with Next, Back and a blank screen',
-    from: from(M, 'Two windows and a projector', 'Present on a phone or tablet', 'Notes and flashcards', 'Whiteboard', 'Light and dark', 'Offline copy') },
+    from: from(M, 'Two windows and a projector', 'Notes and flashcards', 'Whiteboard', 'Light and dark', 'Offline copy') },
   { id: 'sunguch', title: 'Sunguch and transitions', says: 'Who stands beside a slide, and how one slide becomes the next.', live: 'Every pose on a slide, and two slides with the four transitions',
     from: [...from(R, 'Sunguch'), ...from(M, 'Mascots', 'Ski (classic) and Sunguch', 'Transitions')] },
   { id: 'themes', title: 'Make a theme', says: 'From five colours to a look of your own.', live: 'Five colours to change beside a real slide, with the lines to copy',
@@ -54,6 +54,12 @@ export const ELSEWHERE: (From & { goes: string })[] = [
   { file: R, title: 'Licence', goes: 'Terms, and the foot of every page' },
   { file: F, title: 'Licence', goes: 'Terms, and the foot of every page' },
   { file: 'CHANGELOG.md', title: 'Changelog', goes: 'What’s new' },
+];
+/** Left out on purpose, and on their way out of the docs too. The build is fine with them there, and with them gone. */
+const ON_A_COMPUTER = 'People write and give a talk on a computer, so the site doesn’t offer it on a phone or a tablet';
+export const LEFT: (From & { why: string })[] = [
+  { file: M, title: 'A small screen', why: `${ON_A_COMPUTER}. What a narrow window does is on The editor, in words of its own` },
+  { file: M, title: 'Present on a phone or tablet', why: ON_A_COMPUTER },
 ];
 const CODE = 'It is for people who change Ski itself, and they are in the repo already';
 export const STAYS: (From & { why: string })[] = [

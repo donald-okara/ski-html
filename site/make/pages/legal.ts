@@ -28,7 +28,7 @@ export const privacy = (): Page => ({
 <h2 id="ski">Ski on your computer</h2>
 <p>Ski has no account, no analytics and no server of ours. Your talk is a text file in a folder of yours.</p>
 <h3 id="who-can-open-it">Who can open your talk</h3>
-<p><code>ski edit</code> and <code>ski present</code> start a small server for your own browser. It answers only on <code>127.0.0.1</code>, which means this computer. A phone or another computer on the same network can’t open it. The editor only takes changes from its own page, and only changes files in the folder of the talk.</p>
+<p><code>ski edit</code> and <code>ski present</code> start a small server for your own browser. It answers only on <code>127.0.0.1</code>, which means this computer. Another computer on the same network can’t open it. The editor only takes changes from its own page, and only changes files in the folder of the talk.</p>
 <h3 id="when-it-uses-the-internet">When Ski uses the internet</h3>
 <ul>
 <li><code>ski doctor</code> asks npm for the number of the newest version.</li>

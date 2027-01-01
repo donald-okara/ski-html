@@ -42,7 +42,17 @@ The docs in the repo stay the only source. The site is made from them, and keeps
 - **The pictures** of the editor and for sharing are taken by `site/make/pictures.ts`.
 - **When it goes live:** Cloudflare Pages builds it each time `main` changes. So the docs on `main` have to match a version that people can install.
 
-## Held back
+## Left out on purpose
+
+Ski is for writing and giving a talk on a computer. The site doesn't offer it on a phone or a tablet, and needs no note about that. These stay off the site, also while the docs still have them:
+
+- MANUAL.md, "A small screen" and "Present on a phone or tablet". What a narrow window does is on The editor, in words of its own.
+- MANUAL.md, "Notes and flashcards": the word "Swipe". You drag a card away.
+- REFERENCE.md, "The editor": the columns on a laptop, a tablet and a phone.
+- README.md: the picture of the editor on a tablet and a phone.
+- The swipes in the lists of keys.
+
+What stays: the phones around demos, a phone that reads a QR code, people who read a page with slides on their own phone, and Ski Remote, which is an app of its own.
 
 The site leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
 

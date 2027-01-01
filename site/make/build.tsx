@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
-import { ELSEWHERE, GUIDES, STAYS } from './map';
+import { ELSEWHERE, GUIDES, LEFT, STAYS } from './map';
 import { REPO, ROOT, section, sectionsOf, VERSION, warn, warnings } from './docs';
 import { leansOn } from './guide';
 import { addressOf, esc, icon, layout, sunguch, type Page } from './parts';
@@ -32,7 +32,9 @@ for (const file of DOCS) for (const one of sectionsOf(file)) {
     const other = ELSEWHERE.find((from) => from.file === file && from.title === title);
     if (other) return { goes: other.goes };
     const stays = STAYS.find((from) => from.file === file && from.title === title);
-    return stays && { goes: 'Stays in the repo', why: stays.why };
+    if (stays) return { goes: 'Stays in the repo', why: stays.why };
+    const left = LEFT.find((from) => from.file === file && from.title === title);
+    return left && { goes: 'Left out on purpose', why: left.why };
   };
   const found = at(one.title) ?? (one.parent && at(one.parent));
   if (!found) lost.push(`${file}: "${one.title}"`);
@@ -99,8 +101,8 @@ for (const [file, text] of html) html.set(file, text.replace(/(href|src)="([^"]+
 }));
 for (const [file, text] of html) writeFileSync(join(OUT, file), file === lostPage.file ? fromTheTop(text) : text);
 
-// Names of browsers and devices that the docs make no promise about. Somebody has to look when one turns up.
-const NAMES = /Safari|Firefox|iPad/g;
+// Browsers and devices that the site doesn't offer Ski on. Somebody has to look when one turns up.
+const NAMES = /Safari|Firefox|iPad|tablet|touch screen/gi;
 for (const [file, text] of html) {
   const words = text.replace(/<[^>]+>/g, '');
   for (const found of words.matchAll(NAMES)) warn(`${file} names ${found[0]}: …${words.slice(Math.max(0, found.index - 60), found.index + 60).replace(/\s+/g, ' ')}…`);
@@ -127,7 +129,8 @@ else for (const [name, now] of Object.entries(leansOn)) if (seen[name] !== now) 
 
 // --------------------------------------------------------------- CONTENT.md
 const table = DOCS.map((file) => `### ${file}\n\n| Section | Goes to | Why, or what to know |\n| --- | --- | --- |\n${rows.filter((row) => row.file === file).map(({ title, level, goes, why = '' }) => `| ${level === 3 ? '— ' : ''}${title.replace(/\|/g, '\\|')} | ${goes} | ${why} |`).join('\n')}`).join('\n\n');
-const count = (stays: boolean) => rows.filter((row) => (row.goes === 'Stays in the repo') === stays).length;
+const count = (goes: string) => rows.filter((row) => row.goes === goes).length;
+const stays = count('Stays in the repo'), left = count('Left out on purpose');
 writeFileSync(join(SITE, 'CONTENT.md'), readFileSync(join(SITE, 'make/CONTENT.top.md'), 'utf8')
   .replace('{{PAGES}}', [
     '| Page | File | What is on it | What you can look at or try |', '| --- | --- | --- | --- |',
@@ -135,7 +138,7 @@ writeFileSync(join(SITE, 'CONTENT.md'), readFileSync(join(SITE, 'make/CONTENT.to
     ...GUIDES.map(({ id, title, says, live }) => `| ${title} | \`${id}.html\` | ${says} | ${live} |`),
     '| Privacy | `privacy.html` | What the site and the tool do with data | |', '| Terms | `terms.html` | The licence in plain words | |', '| This page isn’t here | `404.html` | For an address that leads nowhere | |',
   ].join('\n'))
-  .replace('{{COUNT}}', `${rows.length} headings: ${count(false)} go to the site and ${count(true)} stay in the repo`)
+  .replace('{{COUNT}}', `${rows.length} headings: ${rows.length - stays - left} go to the site, ${stays} stay in the repo${left ? ` and ${left} are left out on purpose` : ''}`)
   .replace('{{SECTIONS}}', table)
   .replace('{{SKILLS}}', SKILLS.map((name) => `| \`skills/${name}\` | Help from an AI assistant | One card: its job, and a sentence to start it. The instructions themselves stay in the repo, because an assistant reads them, not a person |`).join('\n')));
 

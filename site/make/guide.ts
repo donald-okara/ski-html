@@ -11,13 +11,15 @@ export interface Part {
   lead?: string;
   /** Other words for a few of the docs'. Each has to be there, or the build says so. */
   swap?: [what: string | RegExp, by: string][];
+  /** The same, for words that are on their way out of the docs. It's fine if they are gone. */
+  fading?: [what: RegExp, by: string][];
   /** Sections inside it to leave out, by their titles. */
   drop?: string[];
   after?: string;
 }
 
 /** The words of a section, without some of the sections inside it. */
-export const wordsOf = ({ from: [file, title], swap = [], drop = [] }: Part) => {
+export const wordsOf = ({ from: [file, title], swap = [], fading = [], drop = [] }: Part) => {
   const one = section(file, title);
   const kids = sectionsOf(file).filter((kid) => kid.parent === title && kid.level === 3);
   for (const name of drop) if (one.raw && !kids.some((kid) => kid.title === name)) warn(`${file}, "${title}" has no "${name}" any more, and the site asks to leave it out.`);
@@ -25,7 +27,7 @@ export const wordsOf = ({ from: [file, title], swap = [], drop = [] }: Part) => 
   return swap.reduce((text, [what, by]) => {
     if (one.raw && !(typeof what === 'string' ? text.includes(what) : what.test(text))) warn(`${file}, "${title}" doesn't say "${what}" any more, and the site has other words for it.`);
     return text.replace(what, () => by);
-  }, raw);
+  }, fading.reduce((text, [what, by]) => text.replace(what, () => by), raw));
 };
 
 export const part = (given: Part) => {
