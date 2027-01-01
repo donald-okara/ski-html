@@ -40,7 +40,9 @@ There is no save button to press. Ski saves as you type, and **Saved** at the to
 - **Right:** how long the talk is, and how long each slide gets. On a laptop this manual covers it. Press `?` to close the manual.
 - **Top:** the file you are working on, whether it is saved, Undo, Redo and Help.
 
-Is your window narrower than that? See [A small screen](#a-small-screen).
+Is your window too narrow for all of that? See [A narrow window](#a-narrow-window).
+
+When you start Ski from a terminal, the editor opens only on that computer.
 
 ### Slide and File
 
@@ -55,11 +57,9 @@ Two buttons above the slide choose how you work:
 
 Press **Help**, or `?` when you aren't typing. Press either again to close it. `Esc` closes it too, when you are in the manual. The manual works without the internet.
 
-## A small screen
+## A narrow window
 
-On a phone, on a tablet or in a narrow window, the slide stays in view and you see one other thing at a time. Nothing is missing, and you can turn the phone or change the window at any moment.
-
-When you start Ski from a terminal, the editor opens only on that computer. A phone can't open the one on your laptop.
+In a narrow window, such as one beside another program, the slide stays in view and you see one other thing at a time. Nothing is missing, and you can make the window wider at any moment.
 
 - **Slides, Content, Notes, Time and Look** are buttons, at the bottom or on the right. They choose what you see beside the slide.
 - **Slides** is the list. The buttons to add, move, copy and delete a slide are under it.
@@ -67,17 +67,6 @@ When you start Ski from a terminal, the editor opens only on that computer. A ph
 - **Look** also has the choices for the transition and the mascots on every slide. The **Mascot** box for one slide is under **Content**.
 - **The arrows** under the slide go to the slide before and the next one. The steps are next to them.
 - **The three dots** at the top have what doesn't fit: File, Slides: light or dark, Offline copy and Help. When something needs fixing, they say so.
-
-While you type, the slide gets small and the buttons step aside. Close the keyboard to get them back.
-
-An iPhone's number keys have no minus. For a chart with numbers below zero, type them in **File**.
-
-### Present on a phone or tablet
-
-There is room for one window, so **Present** asks which one you want.
-
-- **The slides:** tap to go on, swipe right to go back, and swipe down for more buttons.
-- **My notes:** your notes, the clock and the slide, for you alone. It doesn't move slides on another device.
 
 # Make a talk
 
@@ -455,7 +444,7 @@ Press `B` when you want people to look at you. Press it again to show the slide.
 
 Notes show beside the slide in your window. **A−** and **A+** change their size.
 
-Press `F` in your window to see them as flashcards instead, one line on each. Swipe a card away for the next. Press `F` again to go back.
+Press `F` in your window to see them as flashcards instead, one line on each. Press **Next card** for the next. Press `F` again to go back.
 
 ## Whiteboard
 

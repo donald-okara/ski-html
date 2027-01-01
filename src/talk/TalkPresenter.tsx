@@ -288,7 +288,7 @@ export const TalkPresenter: React.FC<TalkWindowProps> = themed(({ deck, id, titl
                         {SHORTCUTS.filter((s) => s.window === where && (toggleDark || !s.actions.includes('theme'))).map((s) => (
                           <div key={s.does}>
                             <dt>{s.keys.map((key) => <kbd key={key}>{key}</kbd>)}</dt>
-                            <dd>{s.does}{s.swipe && <small> Swipe {s.swipe}</small>}</dd>
+                            <dd>{s.does}</dd>
                           </div>
                         ))}
                       </dl>

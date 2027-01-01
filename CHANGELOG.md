@@ -4,6 +4,8 @@ What changed for people who use Ski. The newest version is at the top.
 
 ## Next
 
+- **Flashcards** now say "Drag the card away", and the list of keys on `C` shows only keys. Nothing works differently.
+
 ## 0.3.0 - 2026-12-30
 
 - **Your own Compose app on a slide:** a Gradle plugin for Android and Kotlin Multiplatform apps. Mark a composable with `@SkiDemo`, run `./gradlew skiExport`, and you get a video and a still. Multiplatform apps with a web target can also get the real component, running in the slide: ask for it with `ski { live = true }`, or for one demo in its marker. Only want stills? `ski { video = false }`. The guide is in [compose-plugin](compose-plugin/README.md).

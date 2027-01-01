@@ -61,7 +61,7 @@ test('every command to type and everything that goes with it is explained', () =
 });
 
 test('every name it gives to a button is on a button', () => {
-  const files = ['Editor.tsx', 'Versions.tsx', 'choices.ts', 'controls.tsx', 'talk/TalkView.tsx', 'talk/cards.tsx', 'talk/SlideList.tsx', 'talk/TimePanel.tsx', 'talk/OfflineCopy.tsx', 'talk/PresentHere.tsx', 'talk/StandingBox.tsx', 'talk/TransitionBox.tsx', '../talk/TalkPresenter.tsx', '../talk/Whiteboard.tsx'];
+  const files = ['Editor.tsx', 'Versions.tsx', 'choices.ts', 'controls.tsx', 'talk/TalkView.tsx', 'talk/cards.tsx', 'talk/SlideList.tsx', 'talk/TimePanel.tsx', 'talk/OfflineCopy.tsx', 'talk/PresentHere.tsx', 'talk/StandingBox.tsx', 'talk/TransitionBox.tsx', '../talk/TalkPresenter.tsx', '../talk/Flashcards.tsx', '../talk/Whiteboard.tsx'];
   const code = files.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).join('\n');
   const named = [...source.matchAll(/[Pp]ress(?:ed)? (?:\*\*Help\*\*, or )?\*\*([^*]+)\*\*/g)].map(([, name]) => name.replace(/^\+ /, '').replace(/^Slides: light$/, 'Slides: '));
   assert.ok(named.length > 15);
@@ -100,8 +100,13 @@ test('finds things by the words people would try', () => {
   assert.deepEqual(search(parts, '  ', listText), []);
   assert.deepEqual(search(parts, 'xyzzy', listText), []);
   // Keys come from the lists, so those are searched too.
-  assert.equal(first('flashcards swipe'), 'Notes and flashcards');
+  assert.equal(first('toolbar'), 'Shortcuts');
   assert.ok(search(parts, 'can’t see', listText).length, 'either kind of apostrophe');
+});
+
+test('offers Ski on a computer only, in its words and its lists', () => {
+  // Phones around a demo, and a phone that reads a QR code, are something else.
+  assert.doesNotMatch(all, /swipe|tablet|touch ?screen|small screen|\bon a phone/i);
 });
 
 test('says nothing about making videos of a talk', () => {

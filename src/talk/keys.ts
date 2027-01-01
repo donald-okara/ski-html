@@ -39,7 +39,6 @@ export const talkKey = (e: Press, window: TalkWindow, typing = false): Action | 
 export interface Shortcut {
   keys: string[];
   does: string;
-  swipe?: string;
   /** Only in that window. Both, when left out. */
   window?: TalkWindow;
   actions: Action[];
@@ -47,13 +46,13 @@ export interface Shortcut {
 
 /** The guide on C, in the order it shows. */
 export const SHORTCUTS: Shortcut[] = [
-  { keys: ['→', '↓', 'Space', 'Enter', 'Page Down'], does: 'Next', swipe: '←', actions: ['next'] },
-  { keys: ['←', '↑', 'Backspace', 'Page Up'], does: 'Back', swipe: '→', actions: ['previous'] },
+  { keys: ['→', '↓', 'Space', 'Enter', 'Page Down'], does: 'Next', actions: ['next'] },
+  { keys: ['←', '↑', 'Backspace', 'Page Up'], does: 'Back', actions: ['previous'] },
   { keys: ['Home', 'End'], does: 'First or last step', actions: ['first', 'last'] },
   { keys: ['T'], does: 'Contents', window: 'presenter', actions: ['contents'] },
   { keys: ['N'], does: 'Notes', window: 'presenter', actions: ['notes'] },
   { keys: ['F'], does: 'Flashcards', window: 'presenter', actions: ['flashcards'] },
-  { keys: ['H'], does: 'Slides before and after', swipe: '↑', window: 'presenter', actions: ['previews'] },
+  { keys: ['H'], does: 'Slides before and after', window: 'presenter', actions: ['previews'] },
   { keys: ['C'], does: 'This guide', window: 'presenter', actions: ['shortcuts'] },
   { keys: ['S'], does: 'Start or pause the timer', window: 'presenter', actions: ['timer'] },
   { keys: [']', '['], does: 'One minute more or less', actions: ['longer', 'shorter'] },
@@ -64,6 +63,6 @@ export const SHORTCUTS: Shortcut[] = [
   { keys: ['D'], does: 'Light or dark, for the window you press it in. Yours starts dark and the slides light', actions: ['theme'] },
   { keys: ['Esc'], does: 'Close what is open. Leave a live demo', actions: ['dismiss'] },
   { keys: ['F', 'F5'], does: 'Full screen', window: 'slides', actions: ['fullscreen'] },
-  { keys: ['M'], does: 'Toolbar', swipe: '↓', window: 'slides', actions: ['toolbar'] },
+  { keys: ['M'], does: 'Toolbar', window: 'slides', actions: ['toolbar'] },
   { keys: ['P'], does: 'Open this window again', window: 'slides', actions: ['openPresenter'] },
 ];

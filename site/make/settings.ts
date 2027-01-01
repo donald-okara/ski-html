@@ -5,4 +5,4 @@
 export const ADDRESS = 'https://ski-html.pages.dev/';
 
 /** The day the site goes live, such as '5 January 2027'. Privacy and Terms show it. While it is empty they show none. */
-export const STARTS = '';
+export const STARTS = '1 January 2027';

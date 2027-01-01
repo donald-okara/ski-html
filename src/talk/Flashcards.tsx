@@ -12,7 +12,7 @@ interface FlashcardsProps {
   start: number;
 }
 
-/** The slide's notes as index cards. Swipe or drag one away to see the next. */
+/** The slide's notes as index cards. Drag one away to see the next. */
 export const Flashcards: React.FC<FlashcardsProps> = ({ cards, start }) => {
   const [at, setAt] = useState(start);
   const [drag, setDrag] = useState({ x: 0, y: 0 });
@@ -89,7 +89,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({ cards, start }) => {
               {top && (
                 <footer>
                   <span>{card + 1} / {cards.length}</span>
-                  <span>Swipe the card away</span>
+                  <span>Drag the card away</span>
                   <button type="button" onClick={() => throwAway(120, 0)}>Next card</button>
                 </footer>
               )}
