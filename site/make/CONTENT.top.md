@@ -44,11 +44,7 @@ The docs in the repo stay the only source. The site is made from them, and keeps
 
 ## Held back
 
-Nobody has tested Safari, Firefox, two windows with a projector, clickers, or presenting from a real phone or tablet. The docs give steps for some of these. The site leaves those steps out, and Give the talk says plainly that a projector and a clicker haven't been tested. The build warns when one of these words turns up on a page.
-
-Left out for that reason: "On the day" and "A clicker" as the docs have them, "Present on a phone or tablet", the swipes in the lists of keys, and the lines about clickers in the reference.
-
-The site also leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
+The site leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
 
 ## Privacy, and where it was checked
 

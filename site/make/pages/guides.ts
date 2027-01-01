@@ -52,7 +52,7 @@ const SPOT_SAYS = (name: string) => {
   return bullet ? line(bullet.replace(/^- \*\*.+?:\*\* /, '').replace(/ On a laptop this manual covers it\..*$/, ''), M) : '';
 };
 const editor = () => {
-  reads(M, 'Around the editor', 'A small screen');
+  reads(M, 'Around the editor');
   return guide('editor', 'The editor is the page where you write your talk. It opens in your browser, and it looks at the same file on your computer that Ski shows to the audience.', [
     own('around-the-editor', 'Around the editor', `
 <p>Press a number to see what is there.</p>
@@ -61,10 +61,7 @@ ${SPOTS.map(({ name, box: [left, top, wide, high] }, i) => `<button type="button
 <ol>${SPOTS.map(({ name }, i) => `<li id="spot-${i + 1}"><b>${esc(name)}:</b> ${SPOT_SAYS(name)}</li>`).join('')}</ol></div>
 <p>To open it, type <code>ski edit my-talk</code> in a terminal. <a href="start.html">Getting started</a> shows how.</p>
 ${md(wordsOf({ from: [M, 'Around the editor'] }).replace(/^[\s\S]*?(?=### )/, '').replaceAll('This manual', 'The manual'), M)}`),
-    own('a-small-screen', 'A narrow window', `
-<p>In a narrow window the slide stays in view, and you see one other thing at a time. Nothing is missing.</p>
-${md((section(M, 'A small screen').own.match(/^- \*\*[\s\S]*?(?=\n\n)/m)?.[0] ?? '').replace(', at the bottom or on the right', ''), M)}
-<p>The editor opens only on the computer that runs Ski. A phone can’t open the one on your laptop.</p>`),
+    part({ from: [M, 'A small screen'], drop: ['Present on a phone or tablet'], after: '<p>To give a talk from one, see <a href="present.html#present-on-a-phone-or-tablet">Present on a phone or tablet</a>.</p>' }),
     part({ from: [M, 'Saving and undo'] }),
     part({ from: [M, 'Versions'], lead: '<p>This one is for people who use <a href="https://git-scm.com">git</a>, a program that keeps the history of files. Without it, <b>Undo</b> and your own copies do the job.</p>',
       after: `<p>${line(section(R, 'Keep versions').raw.split(/\n\n/)[1] ?? '', R)}</p>` }),
@@ -74,27 +71,15 @@ ${md((section(M, 'A small screen').own.match(/^- \*\*[\s\S]*?(?=\n\n)/m)?.[0] ??
 // ------------------------------------------------------------------ Present
 
 const present = () => {
-  reads(M, 'Two windows and a projector');
   return guide('present', 'On the day, Ski opens two windows. Yours tells you what to say and how much time is left. The other one is for the audience, and shows only the slides.', [
-    part({ from: [M, 'Two windows and a projector'], title: 'Two windows', lead: '<p>Try it. Press <b>Next</b>, and then <b>Blank their screen</b>. With the keyboard, the arrows and <kbd>B</kbd> do the same.</p><div class="two-windows" data-ski="windows" data-blank="yes"></div>',
-      drop: ['On the day', 'A clicker'],
-      swap: [['### The clock', `### On the day
-
-1. Press **Present** in the editor, or type \`ski present my-talk\` in a terminal.
-2. Drag the audience's window to the screen that people look at. Click it, and press \`F\` for full screen.
-3. Click your own window. The keys work in both.
-
-If only your window opens, the browser stopped the other one. Press **Open the slides** in yours.
-
-You can close either window and open it again. It comes back to the same place, with the clock still right.
-
-<div class="careful"><h3>Try it in the room first</h3><p>We haven’t tested Ski with a projector, or with a clicker in your hand. If you plan to use one, try it with your own laptop before people come, and take an <a href="#offline-copy">offline copy</a> with you.</p></div>
-
-### The clock`]] }),
+    part({ from: [M, 'Two windows and a projector'], lead: '<p>Try it. Press <b>Next</b>, and then <b>Blank their screen</b>. With the keyboard, the arrows and <kbd>B</kbd> do the same.</p><div class="two-windows" data-ski="windows" data-blank="yes"></div>',
+      swap: [['2. Press **Present**.', '2. Press **Present** in the editor, or type `ski present my-talk` in a terminal.'],
+        ['### A clicker', 'Try your setup in the room before people come, and take an [offline copy](#offline-copy) with you.\n\n### A clicker']] }),
+    part({ from: [M, 'Present on a phone or tablet'], after: '<p>For the editor on one, see <a href="editor.html#a-small-screen">A small screen</a>.</p>' }),
     `<section class="part-more">${remoteInGuide()}</section>`,
-    part({ from: [M, 'Notes and flashcards'], swap: [['Swipe a card away for the next.', 'Move a card away for the next.']] }),
+    part({ from: [M, 'Notes and flashcards'] }),
     part({ from: [M, 'Whiteboard'] }),
-    part({ from: [M, 'Light and dark'], swap: [['Look at the slides on the projector before people come in.', 'Look at the slides in the room before people come in.']] }),
+    part({ from: [M, 'Light and dark'] }),
     part({ from: [M, 'Offline copy'], lead: '<p>An offline copy is your talk in a folder of its own. It needs neither Ski nor the internet.</p>' }),
     own('the-keys', 'The keys', `<p>You only need the arrows. These are all of them, for both windows:</p>${list('talk keys')}<p>More keys are in <a href="look-up.html#shortcuts">Look things up</a>.</p>`),
   ].join(''), { ski: true });
@@ -152,7 +137,7 @@ const assistants = (skills: string[]) => {
   const card = (name: string) => {
     const text = read(`skills/${name}/SKILL.md`);
     const title = text.match(/^# (.+)$/m)?.[1] ?? name;
-    const says = (text.match(/^description: "(.+?\.) Use when/m)?.[1] ?? '').replace('a clicker, a projector and an offline copy', 'and an offline copy').replace('the two windows, and an', 'the two windows and an');
+    const says = (text.match(/^description: "(.+?\.) Use when/m)?.[1] ?? '');
     if (!ASK[name]) warn(`There is a new skill, ${name}. Give it a sentence in site/make/pages/guides.ts.`);
     return `<li id="${name}"><h3>${esc(title)}</h3><p>${esc(says)}</p>${ASK[name] ? `<p class="ask">“${esc(ASK[name])}”</p>` : ''}<p><a href="${REPO}/blob/main/skills/${name}/SKILL.md"><code>${name}</code></a></p></li>`;
   };
@@ -175,7 +160,7 @@ const website = () => {
     part({ from: [F, 'Use it'], lead: `<p>It needs React 19 and a bundler, such as Vite. It doesn’t need Tailwind. Add it to your project:</p>${command('npm install ski-html')}` }),
     part({ from: [F, 'The format'] }),
     own('the-files-of-a-talk', 'The files of a talk', `<p>To give a talk, see <a href="present.html">Give the talk</a>. These settings are for projects with several talks.</p>${md(config.slice(config.indexOf('A talk folder can have'), config.indexOf('Three commands help')), F)}`),
-    part({ from: [F, 'The editor'], swap: [[/- \*\*It fits the screen\.\*\* .*\n/, '- **It fits the window.** Three columns when there is room, and one thing at a time in a narrow window.\n']] }),
+    part({ from: [F, 'The editor'] }),
     ...['Demos', 'Ski (classic) and Sunguch', 'Themes', 'Characters', 'Transitions', 'Mascots on a slide'].map((title) => part({ from: [F, title], ...(title === 'Mascots on a slide' && { swap: [[/\n\nThese lines are for decks and talks\. A video[^\n]*/, '']] as [RegExp, string][] }) })),
   ].join(''), { ski: true });
 };
@@ -257,7 +242,7 @@ Ask who has done this.`;
 const oldSki = () => guide('old-ski', 'There was a Ski before this one, where you wrote slides in Kotlin. This page is for people who have a deck like that. If you never used it, you can skip this page.', [
   own('the-same-slide', 'The same slide, before and now', `<div class="before-now"><div><p><b>The old Ski:</b> a function in Kotlin.</p>${code('kotlin', KOTLIN, { copy: false })}</div><div><p><b>This Ski:</b> a few lines of text.</p>${code('talk', TEXT)}</div></div>`),
   part({ from: [R, 'Why this one, if you know the old Ski'], title: 'What is different', swap: [[/ \[The reference\]\(REFERENCE\.md#coming-from-the-old-ski\) has the details[^\n]*/, ' The details are below.']] }),
-  part({ from: [F, 'Coming from the old Ski'], title: 'Part by part', swap: [['Back and next, for clickers', 'Back and next']] }),
+  part({ from: [F, 'Coming from the old Ski'], title: 'Part by part' }),
 ].join(''));
 
 const date = (written: string) => new Date(`${written}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

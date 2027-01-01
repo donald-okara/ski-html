@@ -64,11 +64,7 @@ The docs in the repo stay the only source. The site is made from them, and keeps
 
 ## Held back
 
-Nobody has tested Safari, Firefox, two windows with a projector, clickers, or presenting from a real phone or tablet. The docs give steps for some of these. The site leaves those steps out, and Give the talk says plainly that a projector and a clicker haven't been tested. The build warns when one of these words turns up on a page.
-
-Left out for that reason: "On the day" and "A clicker" as the docs have them, "Present on a phone or tablet", the swipes in the lists of keys, and the lines about clickers in the reference.
-
-The site also leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
+The site leaves out everything that isn't released, except Ski Remote, which it calls "Coming soon".
 
 ## Privacy, and where it was checked
 
@@ -116,8 +112,8 @@ Ski Remote isn't out, so the page says nothing about what it does with data.
 | Around the editor | The editor |  |
 | — Slide and File | The editor |  |
 | — This manual | The editor |  |
-| A small screen | The editor | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
-| — Present on a phone or tablet | The editor | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
+| A small screen | The editor |  |
+| — Present on a phone or tablet | Give the talk |  |
 | Make a talk | A group in the manual. Its pages are below |  |
 | Slides | Write a talk |  |
 | — Things on a slide | Write a talk |  |
@@ -147,11 +143,11 @@ Ski Remote isn't out, so the page says nothing about what it does with data.
 | — The file changed somewhere else | The editor |  |
 | Versions | The editor |  |
 | Give the talk | A group in the manual. Its pages are below |  |
-| Two windows and a projector | Give the talk | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
-| — On the day | Give the talk | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
-| — A clicker | Give the talk | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
-| — The clock | Give the talk | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
-| — A blank screen | Give the talk | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
+| Two windows and a projector | Give the talk |  |
+| — On the day | Give the talk |  |
+| — A clicker | Give the talk |  |
+| — The clock | Give the talk |  |
+| — A blank screen | Give the talk |  |
 | Notes and flashcards | Give the talk |  |
 | Whiteboard | Give the talk |  |
 | Light and dark | Give the talk |  |
@@ -188,7 +184,7 @@ Ski Remote isn't out, so the page says nothing about what it does with data.
 | Ski, for people who write code | Slides on your own website |  |
 | Use it | Slides on your own website |  |
 | The format | Slides on your own website |  |
-| Give a talk | Slides on your own website | Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet |
+| Give a talk | Slides on your own website | Only the settings. The rest is on Give the talk |
 | Skills for AI assistants | Help from an AI assistant |  |
 | The editor | Slides on your own website |  |
 | Demos | Slides on your own website |  |

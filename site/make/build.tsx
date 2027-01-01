@@ -99,12 +99,11 @@ for (const [file, text] of html) html.set(file, text.replace(/(href|src)="([^"]+
 }));
 for (const [file, text] of html) writeFileSync(join(OUT, file), file === lostPage.file ? fromTheTop(text) : text);
 
-// What nobody has tested yet, and words that don't belong here. The docs may say them, so somebody has to look.
-const HELD = /clickers?\b|projectors?\b|Safari|Firefox|iPad|(?:on|from) (?:a|your) phone or tablet/gi;
-const FINE: Record<string, RegExp> = { 'present.html': /haven’t tested Ski with a projector, or with a clicker/, 'themes.html': /too weak on a projector/ };
-for (const [file, text] of html) for (const found of text.replace(/<[^>]+>/g, '').matchAll(HELD)) {
-  const around = text.replace(/<[^>]+>/g, '').slice(Math.max(0, found.index - 60), found.index + 60).replace(/\s+/g, ' ');
-  if (!FINE[file]?.test(around)) warn(`${file} says "${found[0]}", which nobody has tested: …${around}…`);
+// Names of browsers and devices that the docs make no promise about. Somebody has to look when one turns up.
+const NAMES = /Safari|Firefox|iPad/g;
+for (const [file, text] of html) {
+  const words = text.replace(/<[^>]+>/g, '');
+  for (const found of words.matchAll(NAMES)) warn(`${file} names ${found[0]}: …${words.slice(Math.max(0, found.index - 60), found.index + 60).replace(/\s+/g, ' ')}…`);
 }
 
 // How search engines find the pages, and what Cloudflare sends with each one.

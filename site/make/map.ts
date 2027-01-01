@@ -7,7 +7,6 @@ export interface From { file: string; title: string; /** What the site leaves ou
 export interface Guide { id: string; title: string; says: string; /** What a reader can look at or try there. */ live: string; from: From[] }
 
 const from = (file: string, ...titles: (string | Omit<From, 'file'>)[]): From[] => titles.map((one) => ({ file, ...(typeof one === 'string' ? { title: one } : one) }));
-const NOT_TESTED = 'Without the parts nobody has tested yet: projectors, clickers, and presenting from a phone or tablet';
 
 const M = 'MANUAL.md', R = 'README.md', F = 'REFERENCE.md', T = 'THEMES.md', P = 'compose-plugin/README.md';
 
@@ -19,9 +18,9 @@ export const GUIDES: Guide[] = [
   { id: 'show', title: 'Charts, code, pictures and demos', says: 'Everything a slide can hold besides words.', live: 'Change a number and the bar moves. The QR code is drawn from the address you type',
     from: from(M, 'Charts', 'Code', 'Pictures', 'QR codes', 'Demos') },
   { id: 'editor', title: 'The editor', says: 'Where things are, saving, undo and versions.', live: 'A picture of the editor with five places to press',
-    from: [...from(M, 'Around the editor'), { file: M, title: 'A small screen', hold: NOT_TESTED }, ...from(M, 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
+    from: [...from(M, 'Around the editor', 'A small screen', 'Saving and undo', 'Versions'), ...from(R, 'Keep versions')] },
   { id: 'present', title: 'Give the talk', says: 'Two windows, your notes, a whiteboard and a copy to take with you.', live: 'The two windows, with Next, Back and a blank screen',
-    from: [{ file: M, title: 'Two windows and a projector', hold: NOT_TESTED }, ...from(M, 'Notes and flashcards', 'Whiteboard', 'Light and dark', 'Offline copy')] },
+    from: from(M, 'Two windows and a projector', 'Present on a phone or tablet', 'Notes and flashcards', 'Whiteboard', 'Light and dark', 'Offline copy') },
   { id: 'sunguch', title: 'Sunguch and transitions', says: 'Who stands beside a slide, and how one slide becomes the next.', live: 'Every pose on a slide, and two slides with the four transitions',
     from: [...from(R, 'Sunguch'), ...from(M, 'Mascots', 'Ski (classic) and Sunguch', 'Transitions')] },
   { id: 'themes', title: 'Make a theme', says: 'From five colours to a look of your own.', live: 'Five colours to change beside a real slide, with the lines to copy',
@@ -31,7 +30,7 @@ export const GUIDES: Guide[] = [
   { id: 'assistants', title: 'Help from an AI assistant', says: 'Skills that help with your talk, and keep the words yours.', live: 'One card for each skill, with a sentence to start it',
     from: [...from(R, 'Help from an AI assistant'), ...from(M, 'Help from an AI assistant'), ...from(F, 'Skills for AI assistants')] },
   { id: 'website', title: 'Slides on your own website', says: 'Ski as React components, for people who write code.', live: 'The same text twice: one slide at a time, and as one page',
-    from: [...from(R, 'For people who write code'), ...from(F, 'Use it', 'The format', { title: 'Give a talk', hold: NOT_TESTED }, 'The editor', 'Demos', 'Ski (classic) and Sunguch', 'Themes', 'Characters', 'Transitions', 'Mascots on a slide')] },
+    from: [...from(R, 'For people who write code'), ...from(F, 'Use it', 'The format', { title: 'Give a talk', hold: 'Only the settings. The rest is on Give the talk' }, 'The editor', 'Demos', 'Ski (classic) and Sunguch', 'Themes', 'Characters', 'Transitions', 'Mascots on a slide')] },
   { id: 'look-up', title: 'Look things up', says: 'Every command, key and word.', live: 'One box that searches all of it',
     from: from(M, 'Shortcuts', 'Commands', 'What the words mean') },
   { id: 'fix', title: 'When something goes wrong', says: 'The message you see, and what to do.', live: 'One box that searches every message, also those about themes and the Gradle plugin',
