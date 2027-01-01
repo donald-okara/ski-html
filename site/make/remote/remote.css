@@ -1,0 +1,28 @@
+/* The teaser for Ski Remote. See index.ts in this folder. */
+.soon { display: inline-block; width: fit-content; padding: 0.15rem 0.7rem; border-radius: 1rem; border: 2px solid var(--alp-tail); color: var(--ski-ink); font: 650 0.95rem/1.5 var(--ski-font-body); }
+.one .words .soon { font-size: 0.95rem; }
+.soon-line .soon { margin-right: 0.35rem; }
+/* The phone stands beside the words and the slide. */
+.run section.remote { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.8rem clamp(1.5rem, 5vw, 4.5rem); align-items: center; padding-block: 4rem; }
+.remote h2 { font-size: clamp(1.75rem, 3.05vw, 2.7rem); }
+.remote [data-ski]:not(:has(noscript)), .remote-live { display: contents; }
+.remote-hand { grid-area: 1 / 2 / 3 / 3; justify-self: center; width: min(100%, 18rem); }
+.remote-hand > .ski { transform: rotate(4deg); }
+.remote-hand .quiet { margin-top: 1.4rem; text-align: center; }
+.remote-hand > .tapped { animation: remote-tap 0.28s ease-out; }
+@keyframes remote-tap { 40% { transform: rotate(4deg) translateY(3px) scale(0.985); } }
+.remote-screen { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; background: var(--ski-backdrop); color: var(--ski-text); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.remote-peak { position: absolute; right: 0; top: 9cqw; width: 52cqw; height: 29cqw; opacity: 0.9; overflow: hidden; }
+.remote-peak svg { position: absolute; right: 0; bottom: 0; width: 100%; }
+.remote-clock { position: absolute; left: 8cqw; top: 15cqw; color: var(--ski-ink); font: 850 17cqw/1 var(--ski-font-title); font-stretch: 125%; font-variant-numeric: tabular-nums; }
+.remote-notes { position: absolute; inset: 47cqw 8cqw auto; transition: transform 0.15s; }
+.remote-where { color: var(--ski-muted); font-size: 4.6cqw; line-height: 1.35; }
+.remote-where b { color: var(--ski-ink); font-family: var(--ski-font-title); }
+.remote-where i { font-style: normal; margin-right: 1.5cqw; }
+.one .remote-say { margin-top: 4cqw; color: var(--ski-ink); font-size: 8cqw; line-height: 1.35; }
+.remote-keys { position: absolute; inset: auto 6cqw 14cqw; display: grid; grid-template-columns: 1fr 2.4fr; gap: 3cqw; }
+.remote-keys button { height: 25cqw; border: 0; border-radius: 6cqw; background: var(--ski-raised); color: var(--ski-ink); font: 750 5.2cqw/1 var(--ski-font-body); }
+.remote-keys button:last-child { background: var(--ski-focus); color: var(--ski-on-focus); font: 850 9cqw/1 var(--ski-font-title); font-stretch: 125%; }
+.remote-keys [aria-disabled="true"] { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .remote-hand > .tapped { animation: none; } .remote-notes { transition: none; } }
+@media (max-width: 899px) { .run section.remote { grid-template-columns: minmax(0, 1fr); } .remote-hand { grid-area: auto; width: 14.5rem; } }
